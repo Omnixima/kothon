@@ -536,6 +536,9 @@ pub struct AppSettings {
     /// Kothon: add Bengali punctuation (।, comma, ?) to Bengali models' output.
     #[serde(default = "default_bengali_punctuation_enabled")]
     pub bengali_punctuation_enabled: bool,
+    /// Kothon: standard Bengali spelling (প্রমিত বানান) for Bengali models' output.
+    #[serde(default = "default_bengali_standard_spelling")]
+    pub bengali_standard_spelling: bool,
     /// Kothon: write English words spoken in Bengali in English (meeting-এ).
     #[serde(default)]
     pub english_words_in_english: bool,
@@ -675,6 +678,10 @@ fn default_filler_word_removal_enabled() -> bool {
 }
 
 fn default_bengali_punctuation_enabled() -> bool {
+    true
+}
+
+fn default_bengali_standard_spelling() -> bool {
     true
 }
 
@@ -1105,6 +1112,7 @@ pub fn get_default_settings() -> AppSettings {
         external_script_path: None,
         filler_word_removal_enabled: default_filler_word_removal_enabled(),
         bengali_punctuation_enabled: default_bengali_punctuation_enabled(),
+        bengali_standard_spelling: default_bengali_standard_spelling(),
         learn_from_corrections_enabled: true,
         history_enabled: true,
         english_words_in_english: false,
@@ -1266,8 +1274,8 @@ fn apply_settings_migrations(
     let mut updated = false;
 
     // Kothon: the Bangla Conformer replaced the FastConformer as the fast model.
-    if settings.selected_model == crate::kothon::RETIRED_FAST_MODEL {
-        settings.selected_model = crate::kothon::FAST_MODEL.to_string();
+    if let Some(new) = crate::kothon::replacement_for(&settings.selected_model) {
+        settings.selected_model = new.to_string();
         updated = true;
     }
 

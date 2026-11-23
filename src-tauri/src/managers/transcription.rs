@@ -1437,6 +1437,13 @@ fn finish_text(outcome: RunOutcome, settings: &AppSettings) -> String {
         &output_language,
         &setup.languages,
     );
+    let bengali = crate::kothon::bengali_model(&settings.selected_model).is_some();
+    // Kothon: standard spelling first, so the user's own corrections still win.
+    let text = if bengali && settings.bengali_standard_spelling {
+        crate::kothon_spelling::standardize(&text)
+    } else {
+        text
+    };
     // Kothon: apply the user's learned corrections (a hash lookup per word).
     let text = if settings.learn_from_corrections_enabled {
         crate::kothon_learn::apply(&text, &settings.learned_corrections)
@@ -1459,6 +1466,14 @@ fn finish_text(outcome: RunOutcome, settings: &AppSettings) -> String {
 /// Kothon: number/filler cleanup, then optionally English words in English.
 /// Runs after punctuation, which expects Bengali script.
 fn english_words(settings: &AppSettings, text: String) -> String {
+    // Kothon: sentence-final কি → কী needs the sentence ends punctuation adds.
+    let text = if settings.bengali_standard_spelling
+        && crate::kothon::bengali_model(&settings.selected_model).is_some()
+    {
+        crate::kothon_spelling::fix_final_ki(&text)
+    } else {
+        text
+    };
     let text = if crate::kothon::bengali_model(&settings.selected_model).is_some() {
         let style = match settings.bengali_numbers.as_str() {
             "latin" => Some(crate::kothon_numbers::Digits::Latin),

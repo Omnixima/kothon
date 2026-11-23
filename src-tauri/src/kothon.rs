@@ -48,13 +48,13 @@ pub const BENGALI_MODELS: &[BengaliModel] = &[
         no_timestamps: false,
     },
     BengaliModel {
-        id: "kothon-bn-whisper-medium",
-        repo_id: "omnixima/bengaliai-whisper-medium-gguf",
-        filename: "bengali-whisper-medium-Q8_0.gguf",
+        id: "kothon-bn-whisper-omikhan",
+        repo_id: "omnixima/bangla-whisper-medium-omikhan-gguf",
+        filename: "omikhan-bangla-whisper-medium-Q8_0.gguf",
         size_mb: 793,
-        name: "Bangla Whisper Medium (নিখুঁত)",
-        description: "Bengali only. BengaliAI Whisper-medium fine-tune (Apache-2.0). Slower, about 17% WER on Google SVQ Bangladesh.",
-        accuracy_score: 0.85,
+        name: "Bangla Whisper Medium (বিকল্প)",
+        description: "Bengali only. Whisper-medium fine-tune by OmiKhan on BengaliAI's regional model (Apache-2.0). An alternative to the Conformer; slower, about 16% WER on Google SVQ Bangladesh.",
+        accuracy_score: 0.84,
         speed_score: 0.55,
         is_recommended: false,
         no_timestamps: true,
@@ -68,12 +68,24 @@ pub const FAST_MODEL: &str = "kothon-bn-conformer-120m";
 
 /// Hugging Face repos of retired Kothon models, hidden if found in the cache.
 pub fn is_retired_repo(repo_id: &str) -> bool {
-    repo_id == "omnixima/bangla-fastconformer-ctc-116m-gguf"
+    matches!(
+        repo_id,
+        "omnixima/bangla-fastconformer-ctc-116m-gguf" | "omnixima/bengaliai-whisper-medium-gguf"
+    )
 }
 
 /// Files of retired Kothon models, hidden if found in the models directory.
 pub fn is_retired_file(filename: &str) -> bool {
-    filename.starts_with("bangla-fastconformer-ctc-116m")
+    filename.starts_with("bangla-fastconformer-ctc-116m") || filename.starts_with("bengali-whisper-medium")
+}
+
+/// A retired Kothon model id and the one that replaces it in settings.
+pub fn replacement_for(model_id: &str) -> Option<&'static str> {
+    match model_id {
+        RETIRED_FAST_MODEL => Some(FAST_MODEL),
+        "kothon-bn-whisper-medium" => Some("kothon-bn-whisper-omikhan"),
+        _ => None,
+    }
 }
 
 pub fn bengali_model(id: &str) -> Option<&'static BengaliModel> {

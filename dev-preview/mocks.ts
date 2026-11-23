@@ -92,13 +92,13 @@ const models = [
     true,
   ),
   model(
-    "kothon-bn-whisper-medium",
-    "Bangla Whisper Medium (নিখুঁত)",
-    "Bengali only. BengaliAI Whisper-medium fine-tune (Apache-2.0). Slower, about 17% WER on Google SVQ Bangladesh.",
+    "kothon-bn-whisper-omikhan",
+    "Bangla Whisper Medium (বিকল্প)",
+    "Bengali only. Whisper-medium fine-tune by OmiKhan on BengaliAI's regional model (Apache-2.0). An alternative to the Conformer; slower, about 16% WER on Google SVQ Bangladesh.",
     792,
-    0.85,
+    0.84,
     0.55,
-    "omnixima/bengaliai-whisper-medium-gguf",
+    "omnixima/bangla-whisper-medium-omikhan-gguf",
     false,
   ),
   model(

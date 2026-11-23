@@ -1541,6 +1541,18 @@ pub fn change_bengali_punctuation_enabled_setting(
 
 #[tauri::command]
 #[specta::specta]
+pub fn change_bengali_standard_spelling_setting(
+    app: AppHandle,
+    enabled: bool,
+) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.bengali_standard_spelling = enabled;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
 pub fn change_chinese_script_setting(app: AppHandle, script: ChineseScript) -> Result<(), String> {
     let mut settings = settings::get_settings(&app);
     settings.chinese_script = script;

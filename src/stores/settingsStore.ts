@@ -213,6 +213,8 @@ const settingUpdaters: {
     commands.changeLearnFromCorrectionsSetting(value as boolean),
   bengali_punctuation_enabled: (value) =>
     commands.changeBengaliPunctuationEnabledSetting(value as boolean),
+  bengali_standard_spelling: (value) =>
+    commands.changeBengaliStandardSpellingSetting(value as boolean),
   chinese_script: (value) =>
     commands.changeChineseScriptSetting(value as ChineseScript),
   show_tray_icon: (value) =>

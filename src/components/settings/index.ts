@@ -24,6 +24,7 @@ export { PostProcessingSettingsApi } from "./PostProcessingSettingsApi";
 export { PostProcessingSettingsPrompts } from "./PostProcessingSettingsPrompts";
 export { FillerWordRemoval } from "./FillerWordRemoval";
 export { BengaliPunctuation } from "./BengaliPunctuation";
+export { BengaliSpelling } from "./BengaliSpelling";
 export { EnglishWords } from "./EnglishWords";
 export { AutoEnglish } from "./AutoEnglish";
 export { BengaliNumbers } from "./BengaliNumbers";

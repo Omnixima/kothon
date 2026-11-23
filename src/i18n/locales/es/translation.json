@@ -945,7 +945,7 @@
           "silero": "Hears when someone is speaking",
           "tauri": "The app framework",
           "noto": "Google · the Bengali font",
-          "accurate": "bengaliAI/tugstugi_bengaliai-asr_whisper-medium · Erdene-Ochir Tuguldur (tugstugi), team Chimege",
+          "accurate": "OmiKhan/bangla-asr-whisper-medium, on bengaliAI/tugstugi_bengaliai-regional-asr_whisper-medium (Erdene-Ochir Tuguldur, team Chimege)",
           "fast": "kazalbrur/bangla-asr-conformer-120m-dialects (Bhatiyali)",
           "punctuation": "SayedShaun/asr-punctuation-restore-bn",
           "whisper": "OpenAI · the original model design"

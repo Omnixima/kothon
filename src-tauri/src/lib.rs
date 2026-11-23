@@ -17,6 +17,7 @@ pub mod kothon_english;
 pub mod kothon_learn;
 pub mod kothon_numbers;
 pub mod kothon_punct;
+pub mod kothon_spelling;
 mod language_detection;
 mod languages;
 mod llm_client;
@@ -746,6 +747,7 @@ pub fn run(cli_args: CliArgs) {
             shortcut::change_vad_backend_setting,
             shortcut::change_filler_word_removal_enabled_setting,
             shortcut::change_bengali_punctuation_enabled_setting,
+            shortcut::change_bengali_standard_spelling_setting,
             shortcut::change_chinese_script_setting,
             shortcut::change_app_language_setting,
             shortcut::change_update_checks_setting,

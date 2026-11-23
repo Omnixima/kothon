@@ -31,7 +31,7 @@ Most dictation tools treat Bengali as an afterthought. General-purpose Whisper m
 
 - **Accurate Bengali speech recognition.** Two tuned models, chosen after testing on the FLEURS Bengali benchmark:
   - **Bangla Conformer** (fast, recommended): about 15% word error on FLEURS and 14% on Bangladeshi speech, around 0.03 s for a sentence on Apple Silicon.
-  - **BengaliAI Whisper Medium**: about 16% word error on FLEURS.
+  - **Bangla Whisper Medium** (alternative): about 15% word error on FLEURS.
 - **Real punctuation.** দাঁড়ি, commas and question marks are added on device, in about 16 ms.
 - **Numbers written properly.** দুই হাজার পঁচিশ becomes ২০২৫, পঞ্চাশ শতাংশ becomes ৫০%. You can choose Bengali or Latin digits.
 - **Learns from your fixes.** Correct a word in History once, and Kothon gets it right next time.
@@ -78,10 +78,10 @@ Builds for Windows (installer) and Linux (`.deb`) are being tested and will appe
 | Model                                                                                               | Size   | Bengali WER                     | Source                                         |
 | --------------------------------------------------------------------------------------------------- | ------ | ------------------------------- | ---------------------------------------------- |
 | [Bangla Conformer CTC 120M](https://huggingface.co/omnixima/bangla-conformer-ctc-120m-gguf)         | 151 MB | 14.6%                           | kazalbrur (Bhatiyali), Apache-2.0              |
-| [BengaliAI Whisper Medium](https://huggingface.co/omnixima/bengaliai-whisper-medium-gguf)           | 831 MB | 16.1%                           | Erdene-Ochir Tuguldur / Bengali.AI, Apache-2.0 |
+| [Bangla Whisper Medium (OmiKhan)](https://huggingface.co/omnixima/bangla-whisper-medium-omikhan-gguf) | 831 MB | 15.4%                           | OmiKhan, on BengaliAI regional Whisper, Apache-2.0 |
 | [Bangla punctuation (MuRIL)](https://huggingface.co/omnixima/bangla-punctuation-muril6)             | 122 MB | n/a                             | Tuguldur, packaged by SayedShaun, Apache-2.0   |
 
-WER was measured on the 911-clip FLEURS bn_in test set with punctuation removed (vowel signs kept). On Google SVQ Bangladeshi speech the Conformer scores 13.8% and Whisper Medium 16.7%. All models run through [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp) (GGUF; Metal on Mac, Vulkan or CPU on Windows and Linux).
+WER was measured on the 911-clip FLEURS bn_in test set with punctuation removed (vowel signs kept). On Google SVQ Bangladeshi speech the Conformer scores 13.8% and the Whisper Medium 16.2%; the standard-spelling pass brings the Conformer to 12.7% there. All models run through [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp) (GGUF; Metal on Mac, Vulkan or CPU on Windows and Linux).
 
 ## Build from source
 

@@ -47,13 +47,13 @@ export const KOTHON_MODELS: Record<string, CatalogModel> = {
     "parakeet",
     "omnixima/bangla-conformer-ctc-120m-gguf",
   ),
-  "kothon-bn-whisper-medium": entry(
-    "kothon-bn-whisper-medium",
-    "Bangla Whisper Medium (নিখুঁত)",
-    "Most accurate Bengali",
+  "kothon-bn-whisper-omikhan": entry(
+    "kothon-bn-whisper-omikhan",
+    "Bangla Whisper Medium (বিকল্প)",
+    "Alternative Bengali model",
     "764M",
     "whisper",
-    "omnixima/bengaliai-whisper-medium-gguf",
+    "omnixima/bangla-whisper-medium-omikhan-gguf",
   ),
 };
 
@@ -69,7 +69,7 @@ results["kothon-bn-conformer-120m"] = {
   accuracy: { bn: { error: 14.6 } },
   performance: { accelerated: 227, cpu: 46 },
 };
-results["kothon-bn-whisper-medium"] = {
-  accuracy: { bn: { error: 16.1 } },
-  performance: { accelerated: 20, cpu: 4 },
+results["kothon-bn-whisper-omikhan"] = {
+  accuracy: { bn: { error: 15.4 } },
+  performance: { accelerated: 18, cpu: 4 },
 };
