@@ -131,6 +131,7 @@ export const ModelsSettings: React.FC<ModelsSettingsProps> = ({
             </>
           ),
           rows: bengali,
+          note: t("settings.models.bengaliNote"),
         },
         {
           key: "english",

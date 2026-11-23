@@ -404,6 +404,7 @@
         "english": "English (for Auto English)",
         "others": "Other models"
       },
+      "bengaliNote": "The best Bengali models available. Grades use one scale for every language: Bengali scores lower than English everywhere, and big multilingual models like Whisper Large v3 get an F in Bengali.",
       "untestedNote": "Not tested with Kothon. They may be slower or make more mistakes.",
       "untestedHidden_one": "{{count}} more model isn’t tuned for dictation. Search to find it.",
       "untestedHidden_other": "{{count}} more models aren’t tuned for dictation. Search to find one.",
