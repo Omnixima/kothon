@@ -61,13 +61,13 @@ const SOFTWARE: Credit[] = [
 
 const MODELS: Credit[] = [
   {
-    key: "accurate",
-    name: "BengaliAI Whisper Medium (নিখুঁত)",
+    key: "fast",
+    name: "Bangla Conformer CTC 120M (দ্রুত)",
     license: "Apache-2.0",
   },
   {
-    key: "fast",
-    name: "Bangla FastConformer CTC 116M (দ্রুত)",
+    key: "accurate",
+    name: "Bangla Whisper Medium (বিকল্প)",
     license: "Apache-2.0",
   },
   {

@@ -1128,9 +1128,9 @@
       "title": "Pick how Kothon listens",
       "body": "Both run fully offline. You can switch any time in Models. The download starts as soon as you pick.",
       "recommended": "Recommended",
-      "accurate": "Most accurate",
-      "fastNote": "Instant results, about 9% word error. Best for everyday dictation.",
-      "accurateNote": "A little slower, about 8% word error. Best for long, careful writing."
+      "accurate": "Alternative",
+      "fastNote": "Instant results and the fewest mistakes. Best for everyday dictation.",
+      "accurateNote": "A different engine (Whisper), slower. Try it if the recommended model struggles with your voice."
     },
     "permissions": {
       "eyebrow": "Access",
