@@ -2,7 +2,8 @@
  * Kothon's Bengali models, which live outside the @handy-computer/models
  * catalog. Registering their measured accuracy and speed lets the model table
  * grade them like catalog models instead of showing "?".
- * Measured on an M2 Max over 200 FLEURS bn clips (see kothon.rs).
+ * Error = WER % on the 911-clip FLEURS bn test (punctuation stripped, vowel
+ * signs kept); speed = x realtime on an M2 Max (Metal / all CPU cores).
  */
 import { catalog, type CatalogModel } from "@handy-computer/models";
 
@@ -38,6 +39,14 @@ const entry = (
   }) as CatalogModel;
 
 export const KOTHON_MODELS: Record<string, CatalogModel> = {
+  "kothon-bn-conformer-120m": entry(
+    "kothon-bn-conformer-120m",
+    "Bangla Conformer (দ্রুত, নতুন)",
+    "Fast and accurate Bengali",
+    "120M",
+    "parakeet",
+    "omnixima/bangla-conformer-ctc-120m-gguf",
+  ),
   "kothon-bn-fastconformer-116m": entry(
     "kothon-bn-fastconformer-116m",
     "Bangla FastConformer (দ্রুত)",
@@ -64,11 +73,15 @@ type Results = Record<
   }
 >;
 const results = (catalog.data as unknown as { results: Results }).results;
+results["kothon-bn-conformer-120m"] = {
+  accuracy: { bn: { error: 14.6 } },
+  performance: { accelerated: 227, cpu: 46 },
+};
 results["kothon-bn-fastconformer-116m"] = {
-  accuracy: { bn: { error: 9.0 } },
-  performance: { accelerated: 325, cpu: 110 },
+  accuracy: { bn: { error: 19.1 } },
+  performance: { accelerated: 353, cpu: 132 },
 };
 results["kothon-bn-whisper-medium"] = {
-  accuracy: { bn: { error: 8.2 } },
+  accuracy: { bn: { error: 16.1 } },
   performance: { accelerated: 20, cpu: 4 },
 };
