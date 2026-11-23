@@ -66,6 +66,16 @@ pub const BENGALI_MODELS: &[BengaliModel] = &[
 pub const RETIRED_FAST_MODEL: &str = "kothon-bn-fastconformer-116m";
 pub const FAST_MODEL: &str = "kothon-bn-conformer-120m";
 
+/// Hugging Face repos of retired Kothon models, hidden if found in the cache.
+pub fn is_retired_repo(repo_id: &str) -> bool {
+    repo_id == "omnixima/bangla-fastconformer-ctc-116m-gguf"
+}
+
+/// Files of retired Kothon models, hidden if found in the models directory.
+pub fn is_retired_file(filename: &str) -> bool {
+    filename.starts_with("bangla-fastconformer-ctc-116m")
+}
+
 pub fn bengali_model(id: &str) -> Option<&'static BengaliModel> {
     BENGALI_MODELS.iter().find(|m| m.id == id)
 }

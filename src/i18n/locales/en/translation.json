@@ -398,6 +398,7 @@
       "changeLanguages": "Change languages",
       "sections": {
         "yours": "On this computer",
+        "yoursOther": "On this computer, for other languages",
         "fits": "For your languages",
         "untested": "Untested",
         "bengali": "Bengali models"

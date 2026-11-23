@@ -1585,6 +1585,7 @@ impl ModelManager {
             // Skip predefined model files, and the language detector (a mirror
             // download lands here), which isn't a transcription model.
             if predefined_filenames.contains(&filename)
+                || crate::kothon::is_retired_file(&filename)
                 || crate::catalog::LANGUAGE_DETECTOR
                     .as_ref()
                     .is_some_and(|detector| detector.filename == filename)
@@ -1752,6 +1753,10 @@ impl ModelManager {
                         continue;
                     }
                     if known_hf.contains(&(repo_id.clone(), fname.clone())) {
+                        continue;
+                    }
+                    // Kothon: a retired Bengali model left in the cache isn't offered.
+                    if crate::kothon::is_retired_repo(&repo_id) {
                         continue;
                     }
                     let model_id = format!("{}/{}", repo_id, fname);

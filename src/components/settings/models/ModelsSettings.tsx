@@ -19,6 +19,9 @@ const YOURS_LIMIT = 5;
 
 /** Kothon's own Bengali models; every other model folds under "Other models". */
 const isKothon = (e: { id: string }) => e.id.startsWith("kothon-");
+/** Hears Bengali: Kothon's own models, or a file found on disk that says so. */
+const isBengali = (e: { id: string; languages?: string[] }) =>
+  isKothon(e) || !!e.languages?.some((l) => l.split("-")[0] === "bn");
 
 /** Look for model files added outside Kothon: quiet, beside its section's name. */
 const Rescan: React.FC = () => {
@@ -69,7 +72,11 @@ export const ModelsSettings: React.FC<ModelsSettingsProps> = ({
   }
 
   const keep = (xs: typeof lists.yours) => xs.filter(matches);
-  const moreButton = !searching && lists.yours.length > YOURS_LIMIT && (
+  // On disk but for other languages (e.g. the Auto English model): kept with
+  // the other languages' models, not beside the Bengali ones.
+  const yoursBn = lists.yours.filter(isBengali);
+  const yoursOther = lists.yours.filter((e) => !isBengali(e));
+  const moreButton = !searching && yoursBn.length > YOURS_LIMIT && (
     <button
       type="button"
       onClick={() => setMore((m) => !m)}
@@ -78,7 +85,7 @@ export const ModelsSettings: React.FC<ModelsSettingsProps> = ({
       {more
         ? t("settings.models.showFewer")
         : t("settings.models.showMore", {
-            count: lists.yours.length - YOURS_LIMIT,
+            count: yoursBn.length - YOURS_LIMIT,
           })}
       <span
         aria-hidden="true"
@@ -120,8 +127,8 @@ export const ModelsSettings: React.FC<ModelsSettingsProps> = ({
               <Rescan />
             </>
           ),
-          rows: more ? lists.yours : lists.yours.slice(0, YOURS_LIMIT),
-          after: lists.yours.length ? (
+          rows: more ? yoursBn : yoursBn.slice(0, YOURS_LIMIT),
+          after: yoursBn.length ? (
             moreButton
           ) : (
             <Note>{t("settings.models.emptyYours")}</Note>
@@ -134,6 +141,15 @@ export const ModelsSettings: React.FC<ModelsSettingsProps> = ({
         },
         ...(others
           ? [
+              ...(yoursOther.length
+                ? [
+                    {
+                      key: "yoursOther",
+                      label: t("settings.models.sections.yoursOther"),
+                      rows: yoursOther,
+                    },
+                  ]
+                : []),
               {
                 key: "fits",
                 label: t("settings.models.sections.fits"),
@@ -149,9 +165,9 @@ export const ModelsSettings: React.FC<ModelsSettingsProps> = ({
       ];
 
   // Kothon is for Bengali: other languages' models wait behind one button.
-  const otherCount = [...lists.fits, ...lists.partial].filter(
-    (e) => !isKothon(e),
-  ).length;
+  const otherCount =
+    yoursOther.length +
+    [...lists.fits, ...lists.partial].filter((e) => !isKothon(e)).length;
   const othersButton = otherCount > 0 && (
     <button
       type="button"

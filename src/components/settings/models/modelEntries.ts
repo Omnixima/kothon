@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { create } from "zustand";
 import { useModelStore } from "@/stores/modelStore";
 import { areModelsLocked } from "@/stores/transcriptionJobsStore";
-import { useSettings } from "@/hooks/useSettings";
 import { useModelCatalog } from "@/hooks/useModelCatalog";
 import { averageError, type Grading } from "@/lib/models/grading";
 import { downloadStateOf } from "@/lib/models/downloadState";
@@ -13,7 +12,6 @@ import {
   isLegacyModel,
   toTableModel,
 } from "@/components/shared/modelTable/tableModel";
-import { suggestedLanguages } from "@/lib/utils/languageSuggestions";
 
 /** A model on the page: the table's own shape. */
 export type Entry = TableModel;
@@ -35,14 +33,17 @@ export interface Lists {
   untested: Entry[];
 }
 
+const BENGALI_ONLY = ["bn"];
+
 const KIND_ORDER = { curated: 0, catalog: 0, custom: 1, legacy: 2 } as const;
 
 /** Every model on the page, graded for `spoken_languages`, in sections. */
 export const useModelEntries = () => {
   const { t } = useTranslation();
-  const { getSetting } = useSettings();
-  const spoken = getSetting("spoken_languages");
-  const langs = spoken?.length ? spoken : suggestedLanguages();
+  // Kothon is a Bengali app: the Models page always grades for Bengali, so
+  // English (used only by Auto English, picked in its own setting) never
+  // becomes the recommendation here.
+  const langs = BENGALI_ONLY;
   const { groups, grading } = useModelCatalog(langs);
   const infos = useModelStore((s) => s.models);
   const current = useModelStore((s) => s.currentModel);
