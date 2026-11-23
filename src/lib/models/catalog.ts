@@ -114,6 +114,11 @@ export const picksFor = (
   return packagePicksFor(languages, offered);
 };
 
+/** The package's English picks (for Auto English), limited to `offered`. */
+export const englishPicksFor = (
+  offered: (model: CatalogModel) => boolean,
+): ModelPick[] => packagePicksFor(["en"], offered);
+
 const packagePicksFor = (
   languages: string[],
   offered: (model: CatalogModel) => boolean,

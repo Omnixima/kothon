@@ -5,7 +5,6 @@ import { Tooltip } from "@/components/ui/Tooltip";
 import { useModelStore } from "@/stores/modelStore";
 import {
   ModelTable,
-  Note,
   useModelFilters,
   type TableSection,
 } from "@/components/shared/modelTable/ModelTable";
@@ -13,9 +12,6 @@ import RetiredModelsNotice from "./RetiredModelsNotice";
 import { ModelRow } from "./ModelRow";
 import { Legend } from "./Legend";
 import { useModelEntries } from "./modelEntries";
-
-/** Past this many models on disk, the rest fold under "Show N more". */
-const YOURS_LIMIT = 5;
 
 /** Kothon's own Bengali models; every other model folds under "Other models". */
 const isKothon = (e: { id: string }) => e.id.startsWith("kothon-");
@@ -56,9 +52,9 @@ export const ModelsSettings: React.FC<ModelsSettingsProps> = ({
 }) => {
   const { t } = useTranslation();
   const loading = useModelStore((s) => s.loading);
-  const { facts, lists } = useModelEntries();
+  const current = useModelStore((s) => s.currentModel);
+  const { facts, lists, englishIds } = useModelEntries();
   const { filters, setFilters, searching, matches } = useModelFilters();
-  const [more, setMore] = useState(false);
   const [others, setOthers] = useState(false);
 
   if (loading) {
@@ -72,28 +68,27 @@ export const ModelsSettings: React.FC<ModelsSettingsProps> = ({
   }
 
   const keep = (xs: typeof lists.yours) => xs.filter(matches);
-  // On disk but for other languages (e.g. the Auto English model): kept with
-  // the other languages' models, not beside the Bengali ones.
-  const yoursBn = lists.yours.filter(isBengali);
-  const yoursOther = lists.yours.filter((e) => !isBengali(e));
-  const moreButton = !searching && yoursBn.length > YOURS_LIMIT && (
-    <button
-      type="button"
-      onClick={() => setMore((m) => !m)}
-      className="ms-[40px] mt-[2px] flex h-[28px] cursor-pointer items-center gap-[8px] rounded-[7px] px-[2px] text-small font-medium text-ink-2 hover:text-text focus:outline-none focus-visible:ring-1 focus-visible:ring-logo-primary"
-    >
-      {more
-        ? t("settings.models.showFewer")
-        : t("settings.models.showMore", {
-            count: yoursBn.length - YOURS_LIMIT,
-          })}
-      <span
-        aria-hidden="true"
-        className={`inline-block size-[6px] shrink-0 border-e-[1.5px] border-b-[1.5px] border-current ${more ? "mt-[3px] -rotate-[135deg]" : "-mt-[3px] rotate-45"}`}
-      />
-    </button>
+  // At rest the page shows the preferred models, on disk or not: Bengali
+  // first, then the English picks (for Auto English). Everything else waits
+  // behind one button, models on this computer first.
+  const all = [...lists.yours, ...lists.fits, ...lists.partial];
+  const bengali = all
+    .filter(isBengali)
+    .sort(
+      (a, b) =>
+        Number(b.id === current) - Number(a.id === current) ||
+        facts.rankOf(a) - facts.rankOf(b),
+    );
+  const englishRank = (e: (typeof all)[number]) =>
+    e.model ? englishIds.indexOf(e.model.id) : -1;
+  const english = all
+    .filter((e) => !isBengali(e) && englishRank(e) >= 0)
+    .sort((a, b) => englishRank(a) - englishRank(b));
+  const preferred = new Set([...bengali, ...english].map((e) => e.id));
+  const yoursOther = lists.yours.filter((e) => !preferred.has(e.id));
+  const restOther = [...lists.fits, ...lists.partial].filter(
+    (e) => !preferred.has(e.id),
   );
-
   const sections: TableSection[] = searching
     ? [
         {
@@ -120,54 +115,38 @@ export const ModelsSettings: React.FC<ModelsSettingsProps> = ({
       ]
     : [
         {
-          key: "yours",
+          key: "bengali",
           label: (
             <>
-              {t("settings.models.sections.yours")}
+              {t("settings.models.sections.bengali")}
               <Rescan />
             </>
           ),
-          rows: more ? yoursBn : yoursBn.slice(0, YOURS_LIMIT),
-          after: yoursBn.length ? (
-            moreButton
-          ) : (
-            <Note>{t("settings.models.emptyYours")}</Note>
-          ),
+          rows: bengali,
         },
         {
-          key: "bengali",
-          label: t("settings.models.sections.bengali"),
-          rows: [...lists.fits, ...lists.partial].filter(isKothon),
+          key: "english",
+          label: t("settings.models.sections.english"),
+          rows: english,
         },
         ...(others
           ? [
-              ...(yoursOther.length
-                ? [
-                    {
-                      key: "yoursOther",
-                      label: t("settings.models.sections.yoursOther"),
-                      rows: yoursOther,
-                    },
-                  ]
-                : []),
               {
-                key: "fits",
-                label: t("settings.models.sections.fits"),
-                rows: lists.fits.filter((e) => !isKothon(e)),
+                key: "yoursOther",
+                label: t("settings.models.sections.yours"),
+                rows: yoursOther,
               },
               {
-                key: "partial",
-                label: t("modelTable.missingLanguage"),
-                rows: lists.partial.filter((e) => !isKothon(e)),
+                key: "fits",
+                label: t("settings.models.sections.others"),
+                rows: restOther,
               },
             ]
           : []),
       ];
 
   // Kothon is for Bengali: other languages' models wait behind one button.
-  const otherCount =
-    yoursOther.length +
-    [...lists.fits, ...lists.partial].filter((e) => !isKothon(e)).length;
+  const otherCount = yoursOther.length + restOther.length;
   const othersButton = otherCount > 0 && (
     <button
       type="button"
@@ -210,7 +189,7 @@ export const ModelsSettings: React.FC<ModelsSettingsProps> = ({
         setFilters={setFilters}
         // "Yours" always shows at rest; a search hides empty sections.
         sections={sections.filter(
-          (s) => s.rows.length || (s.key === "yours" && !searching),
+          (s) => s.rows.length || (s.key === "bengali" && !searching),
         )}
         renderRow={(e) => <ModelRow key={e.id} entry={e} />}
         actionsHead={<Legend tier={facts.tier} />}

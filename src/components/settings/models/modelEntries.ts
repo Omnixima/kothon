@@ -6,6 +6,7 @@ import { useModelStore } from "@/stores/modelStore";
 import { areModelsLocked } from "@/stores/transcriptionJobsStore";
 import { useModelCatalog } from "@/hooks/useModelCatalog";
 import { averageError, type Grading } from "@/lib/models/grading";
+import { englishPicksFor } from "@/lib/models/catalog";
 import { downloadStateOf } from "@/lib/models/downloadState";
 import type { TableModel } from "@/components/shared/modelTable/context";
 import {
@@ -33,17 +34,16 @@ export interface Lists {
   untested: Entry[];
 }
 
-const BENGALI_ONLY = ["bn"];
+const BENGALI_AND_ENGLISH = ["bn", "en"];
 
 const KIND_ORDER = { curated: 0, catalog: 0, custom: 1, legacy: 2 } as const;
 
 /** Every model on the page, graded for `spoken_languages`, in sections. */
 export const useModelEntries = () => {
   const { t } = useTranslation();
-  // Kothon is a Bengali app: the Models page always grades for Bengali, so
-  // English (used only by Auto English, picked in its own setting) never
-  // becomes the recommendation here.
-  const langs = BENGALI_ONLY;
+  // Kothon is a Bengali app with an English side (Auto English): the Models
+  // page always grades for both, whatever languages onboarding saved.
+  const langs = BENGALI_AND_ENGLISH;
   const { groups, grading } = useModelCatalog(langs);
   const infos = useModelStore((s) => s.models);
   const current = useModelStore((s) => s.currentModel);
@@ -102,7 +102,17 @@ export const useModelEntries = () => {
     };
   }, [entries, infos, current, facts]);
 
-  return { facts, lists };
+  // English picks for Auto English, by catalog model id, in pick order.
+  const englishIds = useMemo(() => {
+    const repos = new Set(
+      entries.map((e) => e.model?.repository).filter(Boolean) as string[],
+    );
+    return englishPicksFor((m) => repos.has(m.repository)).map(
+      (p) => p.model.id,
+    );
+  }, [entries]);
+
+  return { facts, lists, englishIds };
 };
 
 /* ---------------- where a model is, and what pressing it does ---------------- */

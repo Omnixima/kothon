@@ -398,10 +398,11 @@
       "changeLanguages": "Change languages",
       "sections": {
         "yours": "On this computer",
-        "yoursOther": "On this computer, for other languages",
         "fits": "For your languages",
         "untested": "Untested",
-        "bengali": "Bengali models"
+        "bengali": "Bengali",
+        "english": "English (for Auto English)",
+        "others": "Other models"
       },
       "untestedNote": "Not tested with Kothon. They may be slower or make more mistakes.",
       "untestedHidden_one": "{{count}} more model isn’t tuned for dictation. Search to find it.",
@@ -436,10 +437,10 @@
         "label": "Rescan",
         "tooltip": "Rescan for models added to the models folder or Hugging Face cache outside Kothon"
       },
-      "showOthers_one": "Show {{count}} model for other languages",
-      "showOthers_other": "Show {{count}} models for other languages",
-      "hideOthers": "Hide other languages' models",
-      "othersNote": "Kothon is made for Bengali. These are for English and other languages, such as the English model for Auto English."
+      "showOthers_one": "Show {{count}} more model",
+      "showOthers_other": "Show {{count}} more models",
+      "hideOthers": "Hide other models",
+      "othersNote": "Kothon is made for Bengali. These are the other models on this computer, more English models, and models for other languages."
     },
     "languages": {
       "title": "Languages"
