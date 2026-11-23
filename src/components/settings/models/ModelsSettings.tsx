@@ -15,9 +15,13 @@ import { useModelEntries } from "./modelEntries";
 
 /** Kothon's own Bengali models; every other model folds under "Other models". */
 const isKothon = (e: { id: string }) => e.id.startsWith("kothon-");
-/** Hears Bengali: Kothon's own models, or a file found on disk that says so. */
-const isBengali = (e: { id: string; languages?: string[] }) =>
-  isKothon(e) || !!e.languages?.some((l) => l.split("-")[0] === "bn");
+/** A Bengali model: Kothon's own, or a Bengali-only file found on disk.
+ * Multilingual models that merely list Bengali (Whisper) are not. */
+const isBengali = (e: { id: string; kind?: string; languages?: string[] }) =>
+  isKothon(e) ||
+  (e.kind === "custom" &&
+    !!e.languages?.length &&
+    e.languages.every((l) => l.split("-")[0] === "bn"));
 
 /** Look for model files added outside Kothon: quiet, beside its section's name. */
 const Rescan: React.FC = () => {
