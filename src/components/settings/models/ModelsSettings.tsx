@@ -23,6 +23,10 @@ const isBengali = (e: { id: string; kind?: string; languages?: string[] }) =>
     !!e.languages?.length &&
     e.languages.every((l) => l.split("-")[0] === "bn"));
 
+/** An English-only model (multilingual picks like Qwen3-ASR wait behind the button). */
+const isEnglishOnly = (e: { languages?: string[] }) =>
+  !!e.languages?.length && e.languages.every((l) => l.split("-")[0] === "en");
+
 /** Look for model files added outside Kothon: quiet, beside its section's name. */
 const Rescan: React.FC = () => {
   const { t } = useTranslation();
@@ -86,7 +90,7 @@ export const ModelsSettings: React.FC<ModelsSettingsProps> = ({
   const englishRank = (e: (typeof all)[number]) =>
     e.model ? englishIds.indexOf(e.model.id) : -1;
   const english = all
-    .filter((e) => !isBengali(e) && englishRank(e) >= 0)
+    .filter((e) => !isBengali(e) && isEnglishOnly(e) && englishRank(e) >= 0)
     .sort((a, b) => englishRank(a) - englishRank(b));
   const preferred = new Set([...bengali, ...english].map((e) => e.id));
   const yoursOther = lists.yours.filter((e) => !preferred.has(e.id));
