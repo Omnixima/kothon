@@ -5,9 +5,14 @@ import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import settings from "./settings.json";
 
 // ?onboarding=1 shows first-run setup; ?model=whisper selects Whisper;
-// ?os=windows shows the app as it looks on Windows.
+// ?os=windows shows the app as it looks on Windows; ?english=1 turns on the
+// English shortcut.
 const params = new URLSearchParams(location.search);
 if (params.get("onboarding")) settings.onboarding_completed = false;
+const english = !!params.get("english");
+(
+  settings as { english_dictation_model: string | null }
+).english_dictation_model = english ? "parakeet-unified-en-0.6b" : null;
 const windows = params.get("os") === "windows";
 if (windows) {
   const keys = settings.bindings as Record<
@@ -57,6 +62,7 @@ const model = (
   repo_id: string,
   is_downloaded: boolean,
   is_recommended = false,
+  languages = ["bn"],
 ) => ({
   id,
   name,
@@ -71,7 +77,7 @@ const model = (
   speed_score,
   supports_translation: false,
   is_recommended,
-  supported_languages: ["bn"],
+  supported_languages: languages,
   supports_language_selection: false,
   is_custom: false,
   supports_streaming: false,
@@ -99,6 +105,18 @@ const models = [
     0.55,
     "omnixima/bengaliai-whisper-medium-gguf",
     false,
+  ),
+  model(
+    "parakeet-unified-en-0.6b",
+    "Parakeet Unified English 0.6B",
+    "Best all-around choice for English dictation",
+    697,
+    0.9,
+    0.85,
+    "handy-computer/parakeet-unified-en-0.6b-gguf",
+    english,
+    false,
+    ["en"],
   ),
 ];
 

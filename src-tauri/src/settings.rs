@@ -547,6 +547,10 @@ pub struct AppSettings {
     /// spoken in English. `None`: no switching.
     #[serde(default)]
     pub kothon_english_model: Option<String>,
+    /// Kothon: English model the English shortcut dictates with. `None`:
+    /// the English shortcut is off.
+    #[serde(default)]
+    pub english_dictation_model: Option<String>,
     /// Kothon: keep dictations (text and audio) in History. Off: nothing is saved.
     #[serde(default = "default_history_enabled")]
     pub history_enabled: bool,
@@ -1036,6 +1040,26 @@ pub fn get_default_settings() -> AppSettings {
             current_binding: default_post_process_shortcut.to_string(),
         },
     );
+    // Kothon: a second shortcut that always dictates in English.
+    #[cfg(target_os = "windows")]
+    let default_english_shortcut = "ctrl+alt+space";
+    #[cfg(target_os = "macos")]
+    let default_english_shortcut = "ctrl+option+space";
+    #[cfg(target_os = "linux")]
+    let default_english_shortcut = "ctrl+shift+space";
+    #[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "linux")))]
+    let default_english_shortcut = "ctrl+alt+space";
+
+    bindings.insert(
+        "transcribe_english".to_string(),
+        ShortcutBinding {
+            id: "transcribe_english".to_string(),
+            name: "Dictate in English".to_string(),
+            description: "Converts your speech into English text.".to_string(),
+            default_binding: default_english_shortcut.to_string(),
+            current_binding: default_english_shortcut.to_string(),
+        },
+    );
     bindings.insert(
         "cancel".to_string(),
         ShortcutBinding {
@@ -1109,6 +1133,7 @@ pub fn get_default_settings() -> AppSettings {
         history_enabled: true,
         english_words_in_english: false,
         kothon_english_model: None,
+        english_dictation_model: None,
         bengali_numbers: default_bengali_numbers(),
         learned_corrections: Vec::new(),
         custom_filler_words: None,
@@ -1136,6 +1161,17 @@ impl Default for AppSettings {
 pub const LANGUAGE_DETECTION_WINDOW_SECS: std::ops::RangeInclusive<u32> = 2..=30;
 
 impl AppSettings {
+    /// Whether a binding's shortcut should be registered. Cancel is
+    /// registered only while recording, so it isn't covered here; the
+    /// post-processing and English shortcuts are off until set up.
+    pub fn binding_enabled(&self, id: &str) -> bool {
+        match id {
+            "transcribe_with_post_process" => self.post_process_enabled,
+            "transcribe_english" => self.english_dictation_model.is_some(),
+            _ => true,
+        }
+    }
+
     /// Samples (16 kHz) of speech the language detector hears.
     pub fn language_detection_window_samples(&self) -> usize {
         let (min, max) = LANGUAGE_DETECTION_WINDOW_SECS.into_inner();

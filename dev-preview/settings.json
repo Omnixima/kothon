@@ -29,6 +29,13 @@
       "description": "Converts your speech into text and applies AI post-processing.",
       "id": "transcribe_with_post_process",
       "name": "Transcribe with Post-Processing"
+    },
+    "transcribe_english": {
+      "id": "transcribe_english",
+      "name": "Dictate in English",
+      "description": "Converts your speech into English text.",
+      "default_binding": "ctrl+option+space",
+      "current_binding": "ctrl+option+space"
     }
   },
   "chinese_script": "as_transcribed",
@@ -210,5 +217,6 @@
       "count": 1
     }
   ],
-  "history_enabled": true
+  "history_enabled": true,
+  "english_dictation_model": null
 }

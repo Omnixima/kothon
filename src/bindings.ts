@@ -1018,6 +1018,19 @@ async changeEnglishWordsInEnglishSetting(enabled: boolean) : Promise<Result<null
 }
 },
 /**
+ * Kothon: the English model the English shortcut dictates with (`None`:
+ * the shortcut is off). The model loads when the shortcut is pressed, not
+ * now, so it takes no memory until it's used.
+ */
+async changeEnglishDictationModelSetting(modelId: string | null) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_english_dictation_model_setting", { modelId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * Kothon: the English model Bengali dictations switch to (`None`: off).
  */
 async changeKothonEnglishModelSetting(modelId: string | null) : Promise<Result<null, string>> {
@@ -1260,6 +1273,11 @@ bengali_numbers?: string;
  * spoken in English. `None`: no switching.
  */
 kothon_english_model?: string | null; 
+/**
+ * Kothon: English model the English shortcut dictates with. `None`:
+ * the English shortcut is off.
+ */
+english_dictation_model?: string | null; 
 /**
  * Kothon: keep dictations (text and audio) in History. Off: nothing is saved.
  */

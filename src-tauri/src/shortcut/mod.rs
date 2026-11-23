@@ -311,7 +311,7 @@ pub fn resume_all_shortcuts(app: &AppHandle) {
         if id == "cancel" {
             continue;
         }
-        if id == "transcribe_with_post_process" && !settings.post_process_enabled {
+        if !settings.binding_enabled(id) {
             continue;
         }
         if let Err(e) = register_shortcut(app, binding.clone()) {
@@ -506,8 +506,8 @@ fn register_all_shortcuts_for_implementation(
             continue;
         }
 
-        // Skip post-processing shortcut when the feature is disabled
-        if id == "transcribe_with_post_process" && !current_settings.post_process_enabled {
+        // Skip shortcuts whose feature is off (post-processing, English)
+        if !current_settings.binding_enabled(id) {
             continue;
         }
 
@@ -1472,6 +1472,37 @@ pub fn change_bengali_numbers_setting(app: AppHandle, style: String) -> Result<(
     let mut settings = settings::get_settings(&app);
     settings.bengali_numbers = style;
     settings::write_settings(&app, settings);
+    Ok(())
+}
+
+/// Kothon: the English model the English shortcut dictates with (`None`:
+/// the shortcut is off). The model loads when the shortcut is pressed, not
+/// now, so it takes no memory until it's used.
+#[tauri::command]
+#[specta::specta]
+pub fn change_english_dictation_model_setting(
+    app: AppHandle,
+    model_id: Option<String>,
+) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    let was_enabled = settings.english_dictation_model.is_some();
+    settings.english_dictation_model = model_id;
+    let enabled = settings.english_dictation_model.is_some();
+    settings::write_settings(&app, settings.clone());
+
+    if was_enabled != enabled {
+        if let Some(binding) = settings.bindings.get("transcribe_english").cloned() {
+            let result = if enabled {
+                register_shortcut(&app, binding)
+            } else {
+                unregister_shortcut(&app, binding)
+            };
+            if let Err(e) = result {
+                warn!("English shortcut (enabled={enabled}): {e}");
+            }
+        }
+        crate::secure_input::reconcile_fallback(&app);
+    }
     Ok(())
 }
 

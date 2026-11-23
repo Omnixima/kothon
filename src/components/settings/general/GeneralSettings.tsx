@@ -17,6 +17,7 @@ import { ChineseScriptSetting } from "../ChineseScript";
 import { isChinese } from "@/lib/utils/languageSuggestions";
 import { AppLanguageSelector } from "../AppLanguageSelector";
 import { ThemeSelector } from "../ThemeSelector";
+import { EnglishDictation } from "../EnglishDictation";
 
 export const GeneralSettings: React.FC = () => {
   const { t } = useTranslation();
@@ -36,6 +37,7 @@ export const GeneralSettings: React.FC = () => {
         <AppLanguageSelector descriptionMode="tooltip" grouped={true} />
         <ThemeSelector descriptionMode="tooltip" grouped={true} />
       </SettingsGroup>
+      <EnglishDictation />
       <SettingsGroup title={t("settings.languages.title")}>
         <PreferredLanguages descriptionMode="tooltip" grouped={true} />
         {speaksChinese && (
