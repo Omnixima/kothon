@@ -41,19 +41,11 @@ const entry = (
 export const KOTHON_MODELS: Record<string, CatalogModel> = {
   "kothon-bn-conformer-120m": entry(
     "kothon-bn-conformer-120m",
-    "Bangla Conformer (দ্রুত, নতুন)",
+    "Bangla Conformer (দ্রুত)",
     "Fast and accurate Bengali",
     "120M",
     "parakeet",
     "omnixima/bangla-conformer-ctc-120m-gguf",
-  ),
-  "kothon-bn-fastconformer-116m": entry(
-    "kothon-bn-fastconformer-116m",
-    "Bangla FastConformer (দ্রুত)",
-    "Fast Bengali dictation",
-    "116M",
-    "parakeet",
-    "omnixima/bangla-fastconformer-ctc-116m-gguf",
   ),
   "kothon-bn-whisper-medium": entry(
     "kothon-bn-whisper-medium",
@@ -76,10 +68,6 @@ const results = (catalog.data as unknown as { results: Results }).results;
 results["kothon-bn-conformer-120m"] = {
   accuracy: { bn: { error: 14.6 } },
   performance: { accelerated: 227, cpu: 46 },
-};
-results["kothon-bn-fastconformer-116m"] = {
-  accuracy: { bn: { error: 19.1 } },
-  performance: { accelerated: 353, cpu: 132 },
 };
 results["kothon-bn-whisper-medium"] = {
   accuracy: { bn: { error: 16.1 } },

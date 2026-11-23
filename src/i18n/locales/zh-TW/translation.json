@@ -946,7 +946,7 @@
           "tauri": "The app framework",
           "noto": "Google · the Bengali font",
           "accurate": "bengaliAI/tugstugi_bengaliai-asr_whisper-medium · Erdene-Ochir Tuguldur (tugstugi), team Chimege",
-          "fast": "kazalbrur/Bangla-asr-fastconformer-116m-dialects",
+          "fast": "kazalbrur/bangla-asr-conformer-120m-dialects (Bhatiyali)",
           "punctuation": "SayedShaun/asr-punctuation-restore-bn",
           "whisper": "OpenAI · the original model design"
         },

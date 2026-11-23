@@ -1265,6 +1265,12 @@ fn apply_settings_migrations(
 ) -> bool {
     let mut updated = false;
 
+    // Kothon: the Bangla Conformer replaced the FastConformer as the fast model.
+    if settings.selected_model == crate::kothon::RETIRED_FAST_MODEL {
+        settings.selected_model = crate::kothon::FAST_MODEL.to_string();
+        updated = true;
+    }
+
     // One-time onboarding migration: users with an explicit selected model have
     // already made it through model selection. Users who merely have compatible
     // files on disk should still see onboarding.

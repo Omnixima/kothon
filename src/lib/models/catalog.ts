@@ -106,7 +106,7 @@ export const picksFor = (
   // Kothon: for Bengali, its own models are the pick and the accurate one.
   if (languages.some((l) => l.split("-")[0] === "bn")) {
     const kothon: ModelPick[] = [
-      { model: KOTHON_MODELS["kothon-bn-fastconformer-116m"], role: "pick" },
+      { model: KOTHON_MODELS["kothon-bn-conformer-120m"], role: "pick" },
       { model: KOTHON_MODELS["kothon-bn-whisper-medium"], role: "accurate" },
     ].filter((p): p is ModelPick => offered(p.model));
     if (kothon.length) return kothon;

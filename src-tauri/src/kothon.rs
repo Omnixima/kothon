@@ -1,6 +1,6 @@
 //! Kothon: first-class Bengali speech models.
 //!
-//! Two Bengali-tuned models, converted to GGUF for transcribe-cpp, are listed
+//! The Bengali-tuned models, converted to GGUF for transcribe-cpp, are listed
 //! here so they show up in the model picker with proper names, Bengali as their
 //! only language, and the run settings each one needs. They download from
 //! Kothon's Hugging Face repos (huggingface.co/omnixima); a copy already in
@@ -40,22 +40,10 @@ pub const BENGALI_MODELS: &[BengaliModel] = &[
         repo_id: "omnixima/bangla-conformer-ctc-120m-gguf",
         filename: "bangla-conformer-ctc-120m-Q8_0.gguf",
         size_mb: 145,
-        name: "Bangla Conformer (দ্রুত, নতুন)",
+        name: "Bangla Conformer (দ্রুত)",
         description: "Bengali only. 120M Conformer CTC (kazalbrur Bhatiyali, Apache-2.0). Fast, and more accurate than the FastConformer: about 14% WER vs 21% on Google SVQ Bangladesh.",
         accuracy_score: 0.86,
         speed_score: 0.95,
-        is_recommended: false,
-        no_timestamps: false,
-    },
-    BengaliModel {
-        id: "kothon-bn-fastconformer-116m",
-        repo_id: "omnixima/bangla-fastconformer-ctc-116m-gguf",
-        filename: "bangla-fastconformer-ctc-116m-Q8_0.gguf",
-        size_mb: 132,
-        name: "Bangla FastConformer (দ্রুত)",
-        description: "Bengali only. 116M FastConformer CTC (kazalbrur, Apache-2.0). Very fast, about 21% WER on Google SVQ Bangladesh.",
-        accuracy_score: 0.80,
-        speed_score: 0.98,
         is_recommended: true,
         no_timestamps: false,
     },
@@ -73,11 +61,16 @@ pub const BENGALI_MODELS: &[BengaliModel] = &[
     },
 ];
 
+/// The FastConformer 116M that the Conformer replaced (more errors on every
+/// Bengali test set); settings that still select it move to the Conformer.
+pub const RETIRED_FAST_MODEL: &str = "kothon-bn-fastconformer-116m";
+pub const FAST_MODEL: &str = "kothon-bn-conformer-120m";
+
 pub fn bengali_model(id: &str) -> Option<&'static BengaliModel> {
     BENGALI_MODELS.iter().find(|m| m.id == id)
 }
 
-/// Add both Bengali models to the registry, downloadable from Hugging Face.
+/// Add the Bengali models to the registry, downloadable from Hugging Face.
 /// Runs before the custom-model scan, which then skips these filenames; the
 /// download-status pass marks the ones already on disk.
 pub fn seed_bengali_models(models_dir: &Path, available_models: &mut HashMap<String, ModelInfo>) {
