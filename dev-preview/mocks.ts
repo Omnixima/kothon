@@ -126,6 +126,18 @@ const models = [
     ["en"],
   ),
   model(
+    "handy-computer/whisper-large-v3-turbo-gguf/whisper-large-v3-turbo-Q8_0.gguf",
+    "Whisper Large v3 Turbo",
+    "Accurate in many languages. Slow without a GPU",
+    845,
+    0.8,
+    0.4,
+    "handy-computer/whisper-large-v3-turbo-gguf",
+    false,
+    false,
+    ["en", "bn", "hi", "de", "fr", "es"],
+  ),
+  model(
     "handy-computer/parakeet-tdt_ctc-110m-gguf/parakeet-tdt_ctc-110m-Q8_0.gguf",
     "Parakeet TDT-CTC 110M",
     "English, small",
