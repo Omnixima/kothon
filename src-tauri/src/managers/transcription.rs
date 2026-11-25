@@ -354,7 +354,7 @@ impl TranscriptionManager {
 
                         if idle_ms > limit_ms {
                             // idle -> unload
-                            if manager_cloned.is_model_loaded() {
+                            if manager_cloned.any_model_loaded() {
                                 let unload_start = std::time::Instant::now();
                                 info!(
                                     "Model idle for {}s (limit: {}s), unloading",
@@ -383,6 +383,13 @@ impl TranscriptionManager {
         }
 
         Ok(manager)
+    }
+
+    /// Kothon: the main model or the English one is in memory, so the idle
+    /// timer has something to unload (the English shortcut loads only the
+    /// English model).
+    fn any_model_loaded(&self) -> bool {
+        self.is_model_loaded() || self.kothon_english_loaded.lock().unwrap().is_some()
     }
 
     pub fn is_model_loaded(&self) -> bool {
@@ -523,7 +530,7 @@ impl TranscriptionManager {
         }
         let settings = get_settings(&self.app_handle);
         if settings.model_unload_timeout == ModelUnloadTimeout::Immediately
-            && self.is_model_loaded()
+            && self.any_model_loaded()
         {
             info!("Immediately unloading model after {}", context);
             self.request_unload();
@@ -1209,6 +1216,61 @@ impl TranscriptionManager {
             *loaded = Some(model_path.to_path_buf());
         }
         Ok(())
+    }
+
+    /// Kothon: the English shortcut's model file, if one is chosen and on disk.
+    pub fn english_dictation_model(&self) -> Result<(String, PathBuf)> {
+        let id = get_settings(&self.app_handle)
+            .english_dictation_model
+            .ok_or_else(|| anyhow::anyhow!("No English model is chosen"))?;
+        let path = self.model_manager.get_model_path(&id)?;
+        Ok((id, path))
+    }
+
+    /// Kothon: load the English shortcut's model while the user speaks, so
+    /// it's ready when they let go. Only the English model is loaded.
+    pub fn preload_english_dictation(&self) {
+        self.touch_activity();
+        match self.english_dictation_model() {
+            Ok((_, path)) => {
+                if let Err(e) = self.kothon_load_english(&path) {
+                    warn!("Kothon: couldn't load the English model: {e:#}");
+                }
+            }
+            Err(e) => warn!("Kothon: English shortcut has no model: {e:#}"),
+        }
+    }
+
+    /// Kothon: transcribe a recording made with the English shortcut, with
+    /// the English model only; the Bengali model isn't used or loaded.
+    pub fn transcribe_english_recording(&self, samples: Vec<f32>) -> Result<Transcription> {
+        let started = Instant::now();
+        self.touch_activity();
+        if samples.is_empty() {
+            return Ok(Transcription {
+                text: String::new(),
+                language: None,
+            });
+        }
+        let audio_secs = samples.len() as f64 / 16_000.0;
+        let settings = get_settings(&self.app_handle);
+        let (_, path) = self.english_dictation_model()?;
+        let text = self.kothon_transcribe_english(&settings, &path, samples)?;
+        info!(
+            "Kothon: English shortcut, {:.2}s for {:.2}s of audio",
+            started.elapsed().as_secs_f64(),
+            audio_secs
+        );
+        self.touch_activity();
+        self.maybe_unload_immediately("English transcription");
+        // History shows it as the language the user picked.
+        Ok(Transcription {
+            text,
+            language: Some(LanguageDecision {
+                language: Some("en".to_string()),
+                source: LanguageSource::Selected,
+            }),
+        })
     }
 
     /// Kothon: load the English model ahead of the first English dictation.

@@ -823,6 +823,7 @@ pub fn run(cli_args: CliArgs) {
             shortcut::change_history_enabled_setting,
             shortcut::change_english_words_in_english_setting,
             shortcut::change_kothon_english_model_setting,
+            shortcut::change_english_dictation_model_setting,
             shortcut::change_bengali_numbers_setting,
             commands::history::remove_learned_correction,
             shortcut::change_learn_from_corrections_setting,

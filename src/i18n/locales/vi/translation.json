@@ -350,6 +350,10 @@
           "transcribe_with_post_process": {
             "name": "Phím tắt xử lý sau",
             "description": "Tùy chọn: Phím tắt chuyên dụng luôn áp dụng xử lý sau bằng AI cho bản chuyển đổi của bạn."
+          },
+          "transcribe_english": {
+            "name": "English Shortcut",
+            "description": "Hold to dictate in English. Your main shortcut stays Bengali."
           }
         },
         "errors": {
@@ -986,6 +990,15 @@
         "appName": "Kothon",
         "by": "by Omnixima"
       }
+    },
+    "englishDictation": {
+      "title": "English Dictation",
+      "off": "Off",
+      "download": "{{model}} (download, {{size}} MB)",
+      "model": {
+        "title": "English Model",
+        "description": "Dictate in English with a second shortcut. Your main shortcut stays Bengali. The English model loads only while you use it."
+      }
     }
   },
   "footer": {
@@ -1099,7 +1112,8 @@
     "noModel": "No model selected",
     "onDevice": "On device, fully offline",
     "change": "Change",
-    "quickSettings": "Quick settings"
+    "quickSettings": "Quick settings",
+    "english": "English"
   },
   "kothonOnboarding": {
     "tagline": "বলুন, কথন লিখে দিবে।",

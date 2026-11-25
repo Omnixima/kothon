@@ -205,6 +205,10 @@ const settingUpdaters: {
     commands.changeBengaliNumbersSetting(value as string),
   kothon_english_model: (value) =>
     commands.changeKothonEnglishModelSetting((value as string | null) ?? null),
+  english_dictation_model: (value) =>
+    commands.changeEnglishDictationModelSetting(
+      (value as string | null) ?? null,
+    ),
   english_words_in_english: (value) =>
     commands.changeEnglishWordsInEnglishSetting(value as boolean),
   history_enabled: (value) =>

@@ -82,6 +82,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
     settings?.bindings?.transcribe?.current_binding ?? "",
     osType,
   );
+  // Kothon: the English shortcut, once an English model is chosen for it.
+  const englishShortcut = settings?.english_dictation_model
+    ? formatKeyCombination(
+        settings?.bindings?.transcribe_english?.current_binding ?? "",
+        osType,
+      )
+    : "";
   const model = models.find((m) => m.id === currentModel);
   const numberFormat = new Intl.NumberFormat(i18n.language);
 
@@ -111,6 +118,25 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </kbd>
             ))}
             {t("home.inAnyApp")}
+          </div>
+        )}
+        {englishShortcut && (
+          <div className="flex flex-wrap items-center gap-1.5 text-xs text-white/70">
+            {t("home.english")}
+            {englishShortcut.split(" + ").map((key) => (
+              <kbd
+                key={key}
+                title={key}
+                className="inline-flex min-w-7 items-center justify-center gap-1 rounded-[7px] border border-b-2 border-white/20 bg-white/10 px-1.5 py-0.5 font-sans text-xs font-semibold"
+              >
+                {keySymbol(key, osType)}
+                {keyNeedsLabel(key, osType) && (
+                  <span className="text-[10px] font-medium opacity-80">
+                    {key}
+                  </span>
+                )}
+              </kbd>
+            ))}
           </div>
         )}
         <div className="my-1.5 flex h-[54px] items-center gap-1" aria-hidden>
