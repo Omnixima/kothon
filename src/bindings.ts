@@ -1026,6 +1026,17 @@ async changeEnglishWordsInEnglishSetting(enabled: boolean) : Promise<Result<null
 }
 },
 /**
+ * Kothon: the English model Bengali dictations switch to (`None`: off).
+ */
+async changeKothonEnglishModelSetting(modelId: string | null) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_kothon_english_model_setting", { modelId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * Kothon: the English model the English shortcut dictates with (`None`:
  * the shortcut is off). The model loads when the shortcut is pressed, not
  * now, so it takes no memory until it's used.
@@ -1033,17 +1044,6 @@ async changeEnglishWordsInEnglishSetting(enabled: boolean) : Promise<Result<null
 async changeEnglishDictationModelSetting(modelId: string | null) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("change_english_dictation_model_setting", { modelId }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
- * Kothon: the English model Bengali dictations switch to (`None`: off).
- */
-async changeKothonEnglishModelSetting(modelId: string | null) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("change_kothon_english_model_setting", { modelId }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
