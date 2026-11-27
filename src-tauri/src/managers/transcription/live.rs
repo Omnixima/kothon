@@ -95,6 +95,7 @@ impl<'a> LiveSession<'a> {
                         setup: *setup,
                         text,
                         model_detected_language,
+                        bn_conf: None,
                     }))
             }
             LiveDecoder::Chunked(chunks) => finish_chunks(*chunks, recorded_samples),
@@ -125,11 +126,13 @@ fn finish_chunks(
                     transcripts.len()
                 );
             }
+            let bn_conf = crate::kothon_auto_english::mean_token_confidence(&transcripts);
             let (text, model_detected_language) = join_chunks(transcripts);
             Ok(Some(RunOutcome {
                 setup,
                 text,
                 model_detected_language,
+                bn_conf,
             }))
         }
         Err(EngineError::Cancelled) => Err(EngineError::Cancelled),

@@ -8,6 +8,7 @@ use crate::engine_supervisor::{
     CancelMark, DeviceInfo, DeviceSelector, EngineError, EngineSupervisor, LoadSpec, LoadedInfo,
     Unloading,
 };
+use crate::kothon_auto_english::{self, LanguageCheck, Step};
 use crate::language_detection::speech::speech_head;
 use crate::language_detection::{
     IdentifyError, LanguageDecision, LanguageDetector, LanguageSource, Plan,
@@ -284,9 +285,6 @@ pub struct TranscriptionManager {
     kothon_english_engine: EngineSupervisor,
     kothon_english_loaded: Arc<Mutex<Option<PathBuf>>>,
 }
-
-/// Kothon: how sure the detector must be that a dictation is English.
-const KOTHON_ENGLISH_MIN_P: f32 = 0.8;
 
 impl TranscriptionManager {
     pub fn new(app_handle: &AppHandle, model_manager: Arc<ModelManager>) -> Result<Self> {
@@ -1027,33 +1025,34 @@ impl TranscriptionManager {
         let started = Instant::now();
         // Kothon: hear the language while the live decode finishes, so a
         // live (long-form) dictation can switch to English too.
-        let (live, english) = match self.kothon_english_target() {
+        let (live, check) = match self.kothon_english_target() {
             Some((settings, _, detector)) => std::thread::scope(|scope| {
-                let lid = scope.spawn(|| self.kothon_is_english(&settings, &detector, &samples));
+                let lid =
+                    scope.spawn(|| self.kothon_language_check(&settings, &detector, &samples));
                 let live = self.finalize_live(samples.len());
                 let finalized = started.elapsed();
-                let english = lid.join().unwrap_or(false);
+                let check = lid.join().unwrap_or(LanguageCheck::NONE);
                 info!(
                     "Kothon: live finalize {} ms, language check waited {} ms more",
                     finalized.as_millis(),
                     started.elapsed().saturating_sub(finalized).as_millis()
                 );
-                (live, Some(english))
+                (live, Some(check))
             }),
             None => (self.finalize_live(samples.len()), None),
         };
-        self.complete(started, samples, live?, english)
+        self.complete(started, samples, live?, check)
     }
 
     /// The final text of one transcription, from its live result or else a
-    /// batch run of `audio`. Every transcription finishes here. `english`
-    /// is Kothon's language check when it already ran.
+    /// batch run of `audio`. Every transcription finishes here. `check` is
+    /// Kothon's language check when it already ran.
     fn complete(
         &self,
         started: Instant,
         audio: Vec<f32>,
         live: Option<RunOutcome>,
-        english: Option<bool>,
+        check: Option<LanguageCheck>,
     ) -> Result<Transcription> {
         #[cfg(debug_assertions)]
         if std::env::var("HANDY_FORCE_TRANSCRIPTION_FAILURE").is_ok() {
@@ -1078,38 +1077,63 @@ impl TranscriptionManager {
             // reuse the check that ran alongside the live decode), so Bengali
             // dictations wait for nothing extra.
             Some((settings, model_path, detector)) => {
-                let (bengali, english) = match (live, english) {
-                    (Some(outcome), Some(english)) => (Ok(outcome), english),
+                let (bengali, check) = match (live, check) {
+                    (Some(outcome), Some(check)) => (Ok(outcome), check),
                     (Some(outcome), None) => (
                         Ok(outcome),
-                        self.kothon_is_english(&settings, &detector, &audio),
+                        self.kothon_language_check(&settings, &detector, &audio),
                     ),
-                    (None, english) => std::thread::scope(|scope| {
+                    (None, check) => std::thread::scope(|scope| {
                         let lid = scope.spawn(|| {
-                            english.unwrap_or_else(|| {
-                                self.kothon_is_english(&settings, &detector, &audio)
+                            check.unwrap_or_else(|| {
+                                self.kothon_language_check(&settings, &detector, &audio)
                             })
                         });
                         let bengali = self.decode_batch(audio.clone());
-                        (bengali, lid.join().unwrap_or(false))
+                        (bengali, lid.join().unwrap_or(LanguageCheck::NONE))
                     }),
                 };
-                if english {
-                    match self.kothon_transcribe_english(&settings, &model_path, audio) {
-                        Ok(text) => {
-                            info!(
-                                "Kothon: English dictation, {:.2}s for {:.2}s of audio",
-                                started.elapsed().as_secs_f64(),
-                                audio_len as f64 / 16_000.0
-                            );
-                            self.maybe_unload_immediately("transcription");
-                            return Ok(Transcription {
-                                text,
-                                language: None,
-                            });
+                let bn_conf = bengali.as_ref().ok().and_then(|o| o.bn_conf);
+                let step = kothon_auto_english::first_step(check, bn_conf);
+                let fmt = |v: Option<f32>| v.map_or("-".to_string(), |v| format!("{v:.2}"));
+                let mut en_conf = None;
+                let mut switched = None;
+                let extra = Instant::now();
+                if step.decodes_english() {
+                    match self.kothon_transcribe_english(&settings, &model_path, audio.clone()) {
+                        Ok((text, conf)) => {
+                            en_conf = conf;
+                            if step == Step::English || kothon_auto_english::accept_english(conf) {
+                                switched = Some(text);
+                            }
                         }
                         Err(e) => warn!("Kothon: English model failed, keeping Bengali: {e:#}"),
                     }
+                }
+                info!(
+                    "Kothon: auto english p(en)={} bn_conf={} en_conf={} speech={:.1}s -> {}, extra {} ms",
+                    fmt(check.p_en),
+                    fmt(bn_conf),
+                    fmt(en_conf),
+                    check.speech_secs,
+                    if switched.is_some() { "en" } else { "bn" },
+                    if step.decodes_english() {
+                        extra.elapsed().as_millis()
+                    } else {
+                        0
+                    }
+                );
+                if let Some(text) = switched {
+                    info!(
+                        "Kothon: English dictation, {:.2}s for {:.2}s of audio",
+                        started.elapsed().as_secs_f64(),
+                        audio_len as f64 / 16_000.0
+                    );
+                    self.maybe_unload_immediately("transcription");
+                    return Ok(Transcription {
+                        text,
+                        language: None,
+                    });
                 }
                 bengali?
             }
@@ -1172,14 +1196,20 @@ impl TranscriptionManager {
         Some((settings, model, detector))
     }
 
-    /// Kothon: whether the first seconds of speech are English.
-    fn kothon_is_english(&self, settings: &AppSettings, detector: &Path, audio: &[f32]) -> bool {
+    /// Kothon: the language detector on the first seconds of speech.
+    fn kothon_language_check(
+        &self,
+        settings: &AppSettings,
+        detector: &Path,
+        audio: &[f32],
+    ) -> LanguageCheck {
         let speech = self.detection_speech(settings, audio);
+        let speech_secs = speech.len() as f32 / 16_000.0;
         if speech.is_empty() {
-            return false;
+            return LanguageCheck::NONE;
         }
         let allowed = ["bn".to_string(), "en".to_string()];
-        match self.language_detector.identify(detector, &speech, &allowed) {
+        let p_en = match self.language_detector.identify(detector, &speech, &allowed) {
             Ok(found) => {
                 let p_en = found
                     .candidates
@@ -1192,13 +1222,14 @@ impl TranscriptionManager {
                     p_en,
                     found.elapsed.as_millis()
                 );
-                p_en >= KOTHON_ENGLISH_MIN_P
+                Some(p_en)
             }
             Err(e) => {
                 warn!("Kothon: language check failed: {e:#}");
-                false
+                None
             }
-        }
+        };
+        LanguageCheck { p_en, speech_secs }
     }
 
     /// Kothon: transcribe with the English model, loading it if needed.
@@ -1207,7 +1238,7 @@ impl TranscriptionManager {
         settings: &AppSettings,
         model_path: &Path,
         audio: Vec<f32>,
-    ) -> Result<String> {
+    ) -> Result<(String, Option<f32>)> {
         self.kothon_load_english(model_path)?;
         let run = RunOptions {
             language: Some("en".to_string()),
@@ -1217,13 +1248,15 @@ impl TranscriptionManager {
             .kothon_english_engine
             .transcribe(audio, run)
             .map_err(|e| anyhow::anyhow!("{e}"))?;
-        Ok(post_process_transcription_text(
+        let conf = kothon_auto_english::mean_token_confidence(std::slice::from_ref(&transcript));
+        let text = post_process_transcription_text(
             transcript.text,
             settings,
             false,
             &OutputLanguageEvidence::Detected("en".to_string()),
             &["en".to_string()],
-        ))
+        );
+        Ok((text, conf))
     }
 
     fn kothon_load_english(&self, model_path: &Path) -> Result<()> {
@@ -1284,7 +1317,7 @@ impl TranscriptionManager {
         let audio_secs = samples.len() as f64 / 16_000.0;
         let settings = get_settings(&self.app_handle);
         let (_, path) = self.english_dictation_model()?;
-        let text = self.kothon_transcribe_english(&settings, &path, samples)?;
+        let (text, _) = self.kothon_transcribe_english(&settings, &path, samples)?;
         info!(
             "Kothon: English shortcut, {:.2}s for {:.2}s of audio",
             started.elapsed().as_secs_f64(),
@@ -1460,11 +1493,13 @@ impl TranscriptionManager {
                     (vec![transcript], setup)
                 }
             };
+        let bn_conf = kothon_auto_english::mean_token_confidence(&transcripts);
         let (text, model_detected_language) = join_chunks(transcripts);
         Ok(RunOutcome {
             setup,
             text,
             model_detected_language,
+            bn_conf,
         })
     }
 
@@ -1519,6 +1554,8 @@ struct RunOutcome {
     text: String,
     /// The language the model itself detected, if it reported one.
     model_detected_language: Option<String>,
+    /// Kothon: the decode's mean token confidence (`None` for a stream).
+    bn_conf: Option<f32>,
 }
 
 /// One transcription's final text: its output language resolved, then
@@ -1528,6 +1565,7 @@ fn finish_text(outcome: RunOutcome, settings: &AppSettings) -> String {
         setup,
         text,
         model_detected_language,
+        ..
     } = outcome;
     let output_language = setup.output_language(settings, model_detected_language);
     debug!("Output language evidence: {:?}", output_language);

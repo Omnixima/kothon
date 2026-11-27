@@ -13,6 +13,7 @@ pub mod engine_supervisor;
 mod helpers;
 mod input;
 pub mod kothon;
+pub mod kothon_auto_english;
 pub mod kothon_english;
 pub mod kothon_learn;
 pub mod kothon_numbers;
