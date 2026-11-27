@@ -1325,6 +1325,17 @@ impl AudioRecordingManager {
 
     /// Cancel any ongoing recording without returning audio samples
     pub fn cancel_recording(&self) {
+        self.discard_recording(false);
+    }
+
+    /// Kothon: drop the current take so another shortcut can start its own
+    /// at once (one shortcut's keys contain the other's). The microphone
+    /// stays open, so the new take starts without reopening it.
+    pub fn discard_recording_for_switch(&self) {
+        self.discard_recording(true);
+    }
+
+    fn discard_recording(&self, keep_stream: bool) {
         self.invalidate_recording_readiness();
         self.cancel_generation.fetch_add(1, Ordering::AcqRel);
         let mut state = self.state.lock().unwrap();
@@ -1341,7 +1352,7 @@ impl AudioRecordingManager {
                 *self.is_recording.lock().unwrap() = false;
 
                 // In on-demand mode, close the mic (lazily if the setting is enabled)
-                if matches!(*self.mode.lock().unwrap(), MicrophoneMode::OnDemand) {
+                if !keep_stream && matches!(*self.mode.lock().unwrap(), MicrophoneMode::OnDemand) {
                     if get_settings(&self.app_handle).lazy_stream_close {
                         self.schedule_lazy_close();
                     } else {

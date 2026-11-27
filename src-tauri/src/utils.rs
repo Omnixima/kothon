@@ -252,6 +252,16 @@ pub fn cancel_current_operation(app: &AppHandle) {
     info!("Operation cancellation completed - returned to idle state");
 }
 
+/// Kothon: drop the take that just started, without ending the session, so
+/// another shortcut can start its own take straight away (see
+/// `Effect::Switch`). Keeps the microphone open and the overlay up.
+pub fn discard_recording_for_switch(app: &AppHandle) {
+    shortcut::unregister_cancel_shortcut(app);
+    app.state::<Arc<AudioRecordingManager>>()
+        .discard_recording_for_switch();
+    app.state::<Arc<TranscriptionManager>>().cancel_stream();
+}
+
 /// Check if using the Wayland display server protocol
 #[cfg(target_os = "linux")]
 pub fn is_wayland() -> bool {

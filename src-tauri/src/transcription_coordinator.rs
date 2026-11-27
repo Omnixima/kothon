@@ -13,6 +13,11 @@ use tauri_specta::Event;
 
 const DEBOUNCE: Duration = Duration::from_millis(30);
 const RELEASE_GRACE: Duration = Duration::from_millis(50);
+/// Kothon: when one shortcut's keys contain another's (Right Command for
+/// Bengali, Right Option + Right Command for English), the smaller one fires
+/// first. A press of a different shortcut this soon after recording began
+/// takes the recording over instead of being ignored.
+const SWITCH_WINDOW: Duration = Duration::from_millis(400);
 
 /// Recording phase events for windows that follow along (onboarding's Try it).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -202,6 +207,12 @@ enum Effect {
         binding_id: String,
         hotkey_string: String,
     },
+    /// Drop the take `from` just started and start `binding_id` instead.
+    Switch {
+        from: String,
+        binding_id: String,
+        hotkey_string: String,
+    },
 }
 
 /// Commands processed sequentially by the coordinator thread.
@@ -256,7 +267,9 @@ fn classify_ptt_event(
 struct CoordinatorState {
     stage: Stage,
     hold: Option<Hold>,
-    last_press: Option<Instant>,
+    /// The last physical press, per binding: a repeat of the same key is
+    /// debounced, a different shortcut's press is not.
+    last_press: Option<(String, Instant)>,
     pending_release: Option<PendingRelease>,
     pending_press: Option<PendingPress>,
 }
@@ -332,12 +345,13 @@ impl CoordinatorState {
         if input.is_pressed && !input.external {
             if self
                 .last_press
-                .is_some_and(|t| now.duration_since(t) < DEBOUNCE)
+                .as_ref()
+                .is_some_and(|(id, t)| id == &input.binding_id && now.duration_since(*t) < DEBOUNCE)
             {
                 debug!("Debounced press for '{}'", input.binding_id);
                 return None;
             }
-            self.last_press = Some(now);
+            self.last_press = Some((input.binding_id.clone(), now));
         }
 
         // A busy pipeline can't accept lifecycle changes now: classify the
@@ -406,6 +420,33 @@ impl CoordinatorState {
                     // The key is still held (its release will end this
                     // recording), so a repeated press means nothing.
                     debug!("Ignoring press for '{}': key is held", input.binding_id);
+                }
+                Stage::Recording(id) if self.just_started(now) => {
+                    debug!(
+                        "Switching recording from '{}' to '{}'",
+                        id, input.binding_id
+                    );
+                    let from = id.clone();
+                    let pressed_at = self.hold.as_ref().map_or(now, |h| h.pressed_at);
+                    let locked = input.mode == ShortcutActivation::Toggle;
+                    self.pending_release = None;
+                    let Effect::Start {
+                        binding_id,
+                        hotkey_string,
+                    } = self.begin_recording(
+                        input.binding_id,
+                        input.hotkey_string,
+                        pressed_at,
+                        locked,
+                    )
+                    else {
+                        unreachable!("begin_recording returns Start")
+                    };
+                    return Some(Effect::Switch {
+                        from,
+                        binding_id,
+                        hotkey_string,
+                    });
                 }
                 _ => debug!(
                     "Ignoring press for '{}': another binding is recording",
@@ -532,6 +573,14 @@ impl CoordinatorState {
 
     /// Reconcile the optimistic `Stage::Recording` after the executor reports
     /// whether recording actually began (microphone access can be denied).
+    /// Recording began within [`SWITCH_WINDOW`], so a different shortcut's
+    /// press is the rest of the same key combo, not a new request.
+    fn just_started(&self, now: Instant) -> bool {
+        self.hold
+            .as_ref()
+            .is_some_and(|h| now.saturating_duration_since(h.pressed_at) <= SWITCH_WINDOW)
+    }
+
     fn on_start_result(&mut self, binding_id: &str, started: bool) {
         if !started && matches!(&self.stage, Stage::Recording(id) if id == binding_id) {
             self.stage = Stage::Idle;
@@ -753,6 +802,16 @@ fn run_effect(app: &AppHandle, state: &mut CoordinatorState, effect: Effect) {
         } => {
             stop(app, &binding_id, &hotkey_string);
             emit_recording_phase(app, RecordingPhase::Stopped);
+        }
+        Effect::Switch {
+            from,
+            binding_id,
+            hotkey_string,
+        } => {
+            debug!("Dropping the take '{from}' started; '{binding_id}' takes over");
+            crate::utils::discard_recording_for_switch(app);
+            let started = start(app, &binding_id, &hotkey_string);
+            state.on_start_result(&binding_id, started);
         }
     }
 }
@@ -994,6 +1053,7 @@ mod tests {
             match effect {
                 Some(Effect::Start { .. }) => starts += 1,
                 Some(Effect::Stop { .. }) => stops += 1,
+                Some(Effect::Switch { .. }) => panic!("one binding never switches"),
                 None => {}
             }
         }
@@ -1209,6 +1269,70 @@ mod tests {
             "two transcribe toggles net to no-op; the ignored post-process toggle must not start"
         );
         assert_eq!(state.stage, Stage::Idle);
+    }
+
+    fn hold_input_for(binding_id: &str, is_pressed: bool) -> InputEvent {
+        InputEvent {
+            binding_id: binding_id.to_string(),
+            hotkey_string: binding_id.to_string(),
+            is_pressed,
+            mode: ShortcutActivation::HoldOrToggle,
+            hold_threshold: Duration::from_millis(300),
+            external: false,
+            received_at: Instant::now(),
+        }
+    }
+
+    /// Kothon: Right Command (Bengali) fires a moment before Right Option +
+    /// Right Command (English). The bigger combo takes the recording over,
+    /// and its release, not the smaller one's, ends it.
+    #[test]
+    fn overlapping_shortcut_takes_over_a_just_started_recording() {
+        let mut state = CoordinatorState::new();
+        let now = Instant::now();
+        let at = |ms| now + Duration::from_millis(ms);
+        assert!(matches!(
+            state.on_input(hold_input_for(BINDING, true), now),
+            Some(Effect::Start { .. })
+        ));
+        // Inside the debounce window too: a different binding is never debounced.
+        match state.on_input(hold_input_for(OTHER_BINDING, true), at(10)) {
+            Some(Effect::Switch {
+                from, binding_id, ..
+            }) => {
+                assert_eq!(from, BINDING);
+                assert_eq!(binding_id, OTHER_BINDING);
+            }
+            other => panic!("expected a switch, got {other:?}"),
+        }
+        assert_eq!(state.stage, Stage::Recording(OTHER_BINDING.to_string()));
+        // The smaller combo's release is not this recording's.
+        assert!(state
+            .on_input(hold_input_for(BINDING, false), at(2000))
+            .is_none());
+        assert!(state.on_grace_expired().is_none());
+        assert_eq!(state.stage, Stage::Recording(OTHER_BINDING.to_string()));
+        // The bigger combo's release, after a long hold, stops it.
+        assert!(state
+            .on_input(hold_input_for(OTHER_BINDING, false), at(2001))
+            .is_none());
+        assert!(matches!(
+            state.on_grace_expired(),
+            Some(Effect::Stop { binding_id, .. }) if binding_id == OTHER_BINDING
+        ));
+    }
+
+    /// Past the switch window, another shortcut can't take over a recording.
+    #[test]
+    fn other_shortcut_is_ignored_once_recording_is_under_way() {
+        let mut state = CoordinatorState::new();
+        let now = Instant::now();
+        state.on_input(hold_input_for(BINDING, true), now);
+        let late = now + SWITCH_WINDOW + Duration::from_millis(1);
+        assert!(state
+            .on_input(hold_input_for(OTHER_BINDING, true), late)
+            .is_none());
+        assert_eq!(state.stage, Stage::Recording(BINDING.to_string()));
     }
 
     /// The binding that claimed the pending press is the one that starts on
