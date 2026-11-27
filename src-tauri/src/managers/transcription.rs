@@ -1018,24 +1018,42 @@ impl TranscriptionManager {
     /// Transcribe a whole clip in batch: a re-transcribed history entry, or
     /// a file from the CLI.
     pub fn transcribe(&self, audio: Vec<f32>) -> Result<String> {
-        Ok(self.complete(Instant::now(), audio, None)?.text)
+        Ok(self.complete(Instant::now(), audio, None, None)?.text)
     }
 
     /// Transcribe a finished recording: what its live decode produced, or a
     /// batch run of the whole recording when there is no live result.
     pub fn transcribe_recording(&self, samples: Vec<f32>) -> Result<Transcription> {
         let started = Instant::now();
-        let live = self.finalize_live(samples.len())?;
-        self.complete(started, samples, live)
+        // Kothon: hear the language while the live decode finishes, so a
+        // live (long-form) dictation can switch to English too.
+        let (live, english) = match self.kothon_english_target() {
+            Some((settings, _, detector)) => std::thread::scope(|scope| {
+                let lid = scope.spawn(|| self.kothon_is_english(&settings, &detector, &samples));
+                let live = self.finalize_live(samples.len());
+                let finalized = started.elapsed();
+                let english = lid.join().unwrap_or(false);
+                info!(
+                    "Kothon: live finalize {} ms, language check waited {} ms more",
+                    finalized.as_millis(),
+                    started.elapsed().saturating_sub(finalized).as_millis()
+                );
+                (live, Some(english))
+            }),
+            None => (self.finalize_live(samples.len()), None),
+        };
+        self.complete(started, samples, live?, english)
     }
 
     /// The final text of one transcription, from its live result or else a
-    /// batch run of `audio`. Every transcription finishes here.
+    /// batch run of `audio`. Every transcription finishes here. `english`
+    /// is Kothon's language check when it already ran.
     fn complete(
         &self,
         started: Instant,
         audio: Vec<f32>,
         live: Option<RunOutcome>,
+        english: Option<bool>,
     ) -> Result<Transcription> {
         #[cfg(debug_assertions)]
         if std::env::var("HANDY_FORCE_TRANSCRIPTION_FAILURE").is_ok() {
@@ -1055,37 +1073,48 @@ impl TranscriptionManager {
             });
         }
 
-        let outcome = match live {
-            Some(outcome) => outcome,
-            None => match self.kothon_english_target() {
-                // Kothon: hear the language while the Bengali model decodes,
-                // so Bengali dictations wait for nothing extra.
-                Some((settings, model_path, detector)) => {
-                    let (bengali, english) = std::thread::scope(|scope| {
-                        let lid =
-                            scope.spawn(|| self.kothon_is_english(&settings, &detector, &audio));
+        let outcome = match self.kothon_english_target() {
+            // Kothon: hear the language while the Bengali model decodes (or
+            // reuse the check that ran alongside the live decode), so Bengali
+            // dictations wait for nothing extra.
+            Some((settings, model_path, detector)) => {
+                let (bengali, english) = match (live, english) {
+                    (Some(outcome), Some(english)) => (Ok(outcome), english),
+                    (Some(outcome), None) => (
+                        Ok(outcome),
+                        self.kothon_is_english(&settings, &detector, &audio),
+                    ),
+                    (None, english) => std::thread::scope(|scope| {
+                        let lid = scope.spawn(|| {
+                            english.unwrap_or_else(|| {
+                                self.kothon_is_english(&settings, &detector, &audio)
+                            })
+                        });
                         let bengali = self.decode_batch(audio.clone());
                         (bengali, lid.join().unwrap_or(false))
-                    });
-                    if english {
-                        match self.kothon_transcribe_english(&settings, &model_path, audio) {
-                            Ok(text) => {
-                                info!(
-                                    "Kothon: English dictation, {:.2}s for {:.2}s of audio",
-                                    started.elapsed().as_secs_f64(),
-                                    audio_len as f64 / 16_000.0
-                                );
-                                self.maybe_unload_immediately("transcription");
-                                return Ok(Transcription {
-                                    text,
-                                    language: None,
-                                });
-                            }
-                            Err(e) => warn!("Kothon: English model failed, keeping Bengali: {e:#}"),
+                    }),
+                };
+                if english {
+                    match self.kothon_transcribe_english(&settings, &model_path, audio) {
+                        Ok(text) => {
+                            info!(
+                                "Kothon: English dictation, {:.2}s for {:.2}s of audio",
+                                started.elapsed().as_secs_f64(),
+                                audio_len as f64 / 16_000.0
+                            );
+                            self.maybe_unload_immediately("transcription");
+                            return Ok(Transcription {
+                                text,
+                                language: None,
+                            });
                         }
+                        Err(e) => warn!("Kothon: English model failed, keeping Bengali: {e:#}"),
                     }
-                    bengali?
                 }
+                bengali?
+            }
+            None => match live {
+                Some(outcome) => outcome,
                 None => self.decode_batch(audio)?,
             },
         };
@@ -1275,10 +1304,21 @@ impl TranscriptionManager {
 
     /// Kothon: load the English model ahead of the first English dictation.
     pub fn kothon_preload_english(&self) {
-        if let Some((_, model, _)) = self.kothon_english_target() {
+        if let Some((_, model, detector)) = self.kothon_english_target() {
             if let Err(e) = self.kothon_load_english(&model) {
                 warn!("Kothon: couldn't preload the English model: {e:#}");
             }
+            // Load the language detector too, so the first dictation's check
+            // never waits on it. A run on silence loads it; its result is moot.
+            let started = Instant::now();
+            let allowed = ["bn".to_string(), "en".to_string()];
+            let _ = self
+                .language_detector
+                .identify(&detector, &vec![0.0; 16_000], &allowed);
+            info!(
+                "Kothon: language detector warmed in {} ms",
+                started.elapsed().as_millis()
+            );
         }
     }
 
