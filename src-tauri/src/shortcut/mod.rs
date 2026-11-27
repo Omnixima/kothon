@@ -1572,6 +1572,30 @@ pub fn change_bengali_punctuation_enabled_setting(
 
 #[tauri::command]
 #[specta::specta]
+pub fn change_english_punctuation_enabled_setting(
+    app: AppHandle,
+    enabled: bool,
+) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.english_punctuation_enabled = enabled;
+    settings::write_settings(&app, settings);
+    if enabled {
+        // Fetch the model now if an English model is already in use.
+        if let Some(tm) =
+            app.try_state::<std::sync::Arc<crate::managers::transcription::TranscriptionManager>>()
+        {
+            if tm.kothon_english_in_use() {
+                crate::kothon_punct_en::preload_in_background();
+            }
+        }
+    } else {
+        crate::kothon_punct_en::unload();
+    }
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
 pub fn change_bengali_standard_spelling_setting(
     app: AppHandle,
     enabled: bool,

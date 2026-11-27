@@ -404,8 +404,11 @@
         "yours": "На цьому комп'ютері",
         "fits": "Для ваших мов",
         "untested": "Не перевірені",
-        "bengali": "Bengali models"
+        "bengali": "Bengali models",
+        "english": "English (for Auto English)",
+        "others": "Other models"
       },
+      "bengaliNote": "The best Bengali models available. Grades use one scale for every language: Bengali scores lower than English everywhere, and big multilingual models like Whisper Large v3 get an F in Bengali.",
       "untestedNote": "Не перевірені з Kothon. Вони можуть працювати повільніше або робити більше помилок.",
       "untestedHidden_one": "Ще {{count}} модель не налаштована для диктування. Скористайтеся пошуком, щоб її знайти.",
       "untestedHidden_other": "Ще {{count}} моделей не налаштовано для диктування. Скористайтеся пошуком, щоб знайти потрібну.",
@@ -627,6 +630,10 @@
         "title": "Bengali Punctuation",
         "description": "Adds dandas, commas and question marks to text from the Bengali models, on device. Turn off to keep raw text."
       },
+      "englishPunctuation": {
+        "title": "English Punctuation",
+        "description": "Adds commas, full stops and question marks to text from the English model, on device, keeping its own. Downloads a 210 MB model the first time. Turn off to keep its text as is."
+      },
       "fillerWordRemoval": {
         "title": "Видаляти слова-паразити",
         "description": "Видаляє поширені слова-вагання з транскрипцій. Вимкніть, щоб зберегти їх."
@@ -678,6 +685,10 @@
         "bengali": "Bengali digits (২০১৭)",
         "latin": "Latin digits (2017)",
         "off": "Keep as words"
+      },
+      "bengaliSpelling": {
+        "title": "Standard Bengali Spelling",
+        "description": "Writes the Bangla Academy standard spelling (তৈরি, সরকারি, কী) and cleans up Unicode in text from the Bengali models. Turn off to keep the model's own spelling."
       }
     },
     "postProcessing": {

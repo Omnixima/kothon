@@ -431,6 +431,14 @@ async changeBengaliPunctuationEnabledSetting(enabled: boolean) : Promise<Result<
     else return { status: "error", error: e  as any };
 }
 },
+async changeEnglishPunctuationEnabledSetting(enabled: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_english_punctuation_enabled_setting", { enabled }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async changeBengaliStandardSpellingSetting(enabled: boolean) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("change_bengali_standard_spelling_setting", { enabled }) };
@@ -1267,6 +1275,11 @@ reliable_paste?: boolean; typing_tool?: TypingTool; external_script_path?: strin
  * Kothon: add Bengali punctuation (।, comma, ?) to Bengali models' output.
  */
 bengali_punctuation_enabled?: boolean; 
+/**
+ * Kothon: add commas, full stops and question marks to the English
+ * model's output (English shortcut and Auto English).
+ */
+english_punctuation_enabled?: boolean; 
 /**
  * Kothon: standard Bengali spelling (প্রমিত বানান) for Bengali models' output.
  */

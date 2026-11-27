@@ -404,8 +404,11 @@
         "yours": "이 컴퓨터에 있는 모델",
         "fits": "선택한 언어용",
         "untested": "테스트되지 않음",
-        "bengali": "Bengali models"
+        "bengali": "Bengali models",
+        "english": "English (for Auto English)",
+        "others": "Other models"
       },
+      "bengaliNote": "The best Bengali models available. Grades use one scale for every language: Bengali scores lower than English everywhere, and big multilingual models like Whisper Large v3 get an F in Bengali.",
       "untestedNote": "Handy에서 테스트하지 않았습니다. 더 느리거나 오류가 더 많을 수 있습니다.",
       "untestedHidden_one": "받아쓰기에 맞춰 조정되지 않은 모델이 {{count}}개 더 있습니다. 검색해서 찾아보세요.",
       "untestedHidden_other": "받아쓰기에 맞춰 조정되지 않은 모델이 {{count}}개 더 있습니다. 검색해서 찾아보세요.",
@@ -627,6 +630,10 @@
         "title": "Bengali Punctuation",
         "description": "Adds dandas, commas and question marks to text from the Bengali models, on device. Turn off to keep raw text."
       },
+      "englishPunctuation": {
+        "title": "English Punctuation",
+        "description": "Adds commas, full stops and question marks to text from the English model, on device, keeping its own. Downloads a 210 MB model the first time. Turn off to keep its text as is."
+      },
       "fillerWordRemoval": {
         "title": "군더더기 표현 제거",
         "description": "전사에서 흔한 머뭇거림 표현을 제거합니다. 그대로 두려면 이 옵션을 끄세요."
@@ -678,6 +685,10 @@
         "bengali": "Bengali digits (২০১৭)",
         "latin": "Latin digits (2017)",
         "off": "Keep as words"
+      },
+      "bengaliSpelling": {
+        "title": "Standard Bengali Spelling",
+        "description": "Writes the Bangla Academy standard spelling (তৈরি, সরকারি, কী) and cleans up Unicode in text from the Bengali models. Turn off to keep the model's own spelling."
       }
     },
     "postProcessing": {

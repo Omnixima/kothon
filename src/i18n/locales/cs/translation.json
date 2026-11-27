@@ -404,8 +404,11 @@
         "yours": "V tomto počítači",
         "fits": "Pro vaše jazyky",
         "untested": "Netestováno",
-        "bengali": "Bengali models"
+        "bengali": "Bengali models",
+        "english": "English (for Auto English)",
+        "others": "Other models"
       },
+      "bengaliNote": "The best Bengali models available. Grades use one scale for every language: Bengali scores lower than English everywhere, and big multilingual models like Whisper Large v3 get an F in Bengali.",
       "untestedNote": "Netestováno s Kothon. Mohou být pomalejší nebo dělat více chyb.",
       "untestedHidden_one": "Další {{count}} model není vyladěn pro diktování. Najdete ho hledáním.",
       "untestedHidden_other": "Dalších {{count}} modelů není vyladěno pro diktování. Najdete je hledáním.",
@@ -627,6 +630,10 @@
         "title": "Bengali Punctuation",
         "description": "Adds dandas, commas and question marks to text from the Bengali models, on device. Turn off to keep raw text."
       },
+      "englishPunctuation": {
+        "title": "English Punctuation",
+        "description": "Adds commas, full stops and question marks to text from the English model, on device, keeping its own. Downloads a 210 MB model the first time. Turn off to keep its text as is."
+      },
       "fillerWordRemoval": {
         "title": "Odstranit výplňová slova",
         "description": "Odstraňuje běžná slova vyjadřující váhání z přepisů. Vypnutím je zachováte."
@@ -678,6 +685,10 @@
         "bengali": "Bengali digits (২০১৭)",
         "latin": "Latin digits (2017)",
         "off": "Keep as words"
+      },
+      "bengaliSpelling": {
+        "title": "Standard Bengali Spelling",
+        "description": "Writes the Bangla Academy standard spelling (তৈরি, সরকারি, কী) and cleans up Unicode in text from the Bengali models. Turn off to keep the model's own spelling."
       }
     },
     "postProcessing": {

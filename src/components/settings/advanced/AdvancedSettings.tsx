@@ -26,6 +26,7 @@ import { LazyStreamClose } from "../LazyStreamClose";
 import { AirPodsMode } from "../AirPodsMode";
 import { FillerWordRemoval } from "../FillerWordRemoval";
 import { BengaliPunctuation } from "../BengaliPunctuation";
+import { EnglishPunctuation } from "../EnglishPunctuation";
 import { BengaliSpelling } from "../BengaliSpelling";
 import { EnglishWords } from "../EnglishWords";
 import { AutoEnglish } from "../AutoEnglish";
@@ -68,6 +69,7 @@ export const AdvancedSettings: React.FC = () => {
         <LongFormChunking descriptionMode="tooltip" grouped={true} />
         <FillerWordRemoval descriptionMode="tooltip" grouped={true} />
         <BengaliPunctuation descriptionMode="tooltip" grouped={true} />
+        <EnglishPunctuation descriptionMode="tooltip" grouped={true} />
         <BengaliSpelling descriptionMode="tooltip" grouped={true} />
         <BengaliNumbers descriptionMode="tooltip" grouped={true} />
         <EnglishWords descriptionMode="tooltip" grouped={true} />

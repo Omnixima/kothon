@@ -486,6 +486,7 @@ impl TranscriptionManager {
         // Kothon: the English model goes with the Bengali one.
         if self.kothon_english_loaded.lock().unwrap().take().is_some() {
             let _ = self.kothon_english_engine.unload();
+            crate::kothon_punct_en::unload();
         }
         {
             let mut current_model = self.current_model_id.lock().unwrap();
@@ -1256,6 +1257,12 @@ impl TranscriptionManager {
             &OutputLanguageEvidence::Detected("en".to_string()),
             &["en".to_string()],
         );
+        // Kothon: the English model punctuates long dictations sparsely.
+        let text = if settings.english_punctuation_enabled {
+            crate::kothon_punct_en::punctuate_or_passthrough(&text)
+        } else {
+            text
+        };
         Ok((text, conf))
     }
 
@@ -1276,8 +1283,16 @@ impl TranscriptionManager {
                 started.elapsed().as_millis()
             );
             *loaded = Some(model_path.to_path_buf());
+            if get_settings(&self.app_handle).english_punctuation_enabled {
+                crate::kothon_punct_en::preload_in_background();
+            }
         }
         Ok(())
+    }
+
+    /// Kothon: whether an English model is loaded for English dictation.
+    pub fn kothon_english_in_use(&self) -> bool {
+        self.kothon_english_loaded.lock().unwrap().is_some()
     }
 
     /// Kothon: the English shortcut's model file, if one is chosen and on disk.
@@ -2455,6 +2470,7 @@ mod tests {
             chinese_script: ChineseScript::TraditionalTw,
             filler_word_removal_enabled: false,
             bengali_punctuation_enabled: false,
+            english_punctuation_enabled: false,
             learn_from_corrections_enabled: false,
             history_enabled: true,
             english_words_in_english: false,
@@ -2499,6 +2515,7 @@ mod tests {
             chinese_script: ChineseScript::Simplified,
             filler_word_removal_enabled: false,
             bengali_punctuation_enabled: false,
+            english_punctuation_enabled: false,
             learn_from_corrections_enabled: false,
             history_enabled: true,
             english_words_in_english: false,

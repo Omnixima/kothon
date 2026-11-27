@@ -404,8 +404,11 @@
         "yours": "Bu bilgisayarda",
         "fits": "Dilleriniz için",
         "untested": "Test edilmemiş",
-        "bengali": "Bengali models"
+        "bengali": "Bengali models",
+        "english": "English (for Auto English)",
+        "others": "Other models"
       },
+      "bengaliNote": "The best Bengali models available. Grades use one scale for every language: Bengali scores lower than English everywhere, and big multilingual models like Whisper Large v3 get an F in Bengali.",
       "untestedNote": "Kothon ile test edilmedi. Daha yavaş olabilir veya daha fazla hata yapabilir.",
       "untestedHidden_one": "{{count}} model daha yazdırma için ayarlanmamış. Bulmak için arama yapın.",
       "untestedHidden_other": "{{count}} model daha yazdırma için ayarlanmamış. Bulmak için arama yapın.",
@@ -627,6 +630,10 @@
         "title": "Bengali Punctuation",
         "description": "Adds dandas, commas and question marks to text from the Bengali models, on device. Turn off to keep raw text."
       },
+      "englishPunctuation": {
+        "title": "English Punctuation",
+        "description": "Adds commas, full stops and question marks to text from the English model, on device, keeping its own. Downloads a 210 MB model the first time. Turn off to keep its text as is."
+      },
       "fillerWordRemoval": {
         "title": "Dolgu Sözcüklerini Kaldır",
         "description": "Transkripsiyonlardaki yaygın duraksama sözcüklerini kaldırır. Bunları korumak için kapatın."
@@ -678,6 +685,10 @@
         "bengali": "Bengali digits (২০১৭)",
         "latin": "Latin digits (2017)",
         "off": "Keep as words"
+      },
+      "bengaliSpelling": {
+        "title": "Standard Bengali Spelling",
+        "description": "Writes the Bangla Academy standard spelling (তৈরি, সরকারি, কী) and cleans up Unicode in text from the Bengali models. Turn off to keep the model's own spelling."
       }
     },
     "postProcessing": {

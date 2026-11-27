@@ -217,6 +217,8 @@ const settingUpdaters: {
     commands.changeLearnFromCorrectionsSetting(value as boolean),
   bengali_punctuation_enabled: (value) =>
     commands.changeBengaliPunctuationEnabledSetting(value as boolean),
+  english_punctuation_enabled: (value) =>
+    commands.changeEnglishPunctuationEnabledSetting(value as boolean),
   bengali_standard_spelling: (value) =>
     commands.changeBengaliStandardSpellingSetting(value as boolean),
   chinese_script: (value) =>
