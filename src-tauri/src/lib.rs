@@ -14,10 +14,12 @@ mod helpers;
 mod input;
 pub mod kothon;
 pub mod kothon_auto_english;
+pub mod kothon_build;
 pub mod kothon_english;
 pub mod kothon_learn;
 pub mod kothon_numbers;
 pub mod kothon_punct;
+pub mod kothon_punct_download;
 pub mod kothon_punct_en;
 pub mod kothon_spelling;
 mod language_detection;
@@ -750,6 +752,9 @@ pub fn run(cli_args: CliArgs) {
             shortcut::change_filler_word_removal_enabled_setting,
             shortcut::change_bengali_punctuation_enabled_setting,
             shortcut::change_english_punctuation_enabled_setting,
+            kothon_build::get_build_info,
+            kothon_punct_download::get_punctuation_models,
+            kothon_punct_download::download_punctuation_model,
             shortcut::change_bengali_standard_spelling_setting,
             shortcut::change_chinese_script_setting,
             shortcut::change_app_language_setting,

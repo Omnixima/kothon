@@ -2,6 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { ToggleSwitch } from "../ui/ToggleSwitch";
 import { useSettings } from "../../hooks/useSettings";
+import { PunctuationStatus } from "./PunctuationStatus";
 
 interface BengaliPunctuationProps {
   descriptionMode?: "inline" | "tooltip";
@@ -25,6 +26,7 @@ export const BengaliPunctuation: React.FC<BengaliPunctuationProps> = React.memo(
         description={t("settings.advanced.bengaliPunctuation.description")}
         descriptionMode={descriptionMode}
         grouped={grouped}
+        status={enabled ? <PunctuationStatus language="bn" /> : undefined}
       />
     );
   },

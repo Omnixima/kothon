@@ -12,6 +12,8 @@ interface ToggleSwitchProps {
   descriptionMode?: "inline" | "tooltip";
   grouped?: boolean;
   tooltipPosition?: "top" | "bottom";
+  /** A quiet status line under the label. */
+  status?: React.ReactNode;
 }
 
 export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
@@ -24,6 +26,7 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
   descriptionMode = "tooltip",
   grouped = false,
   tooltipPosition = "top",
+  status,
 }) => {
   return (
     <SettingContainer
@@ -33,6 +36,7 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
       grouped={grouped}
       disabled={disabled}
       tooltipPosition={tooltipPosition}
+      status={status}
     >
       <Switch
         checked={checked}

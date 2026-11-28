@@ -2,6 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { ToggleSwitch } from "../ui/ToggleSwitch";
 import { useSettings } from "../../hooks/useSettings";
+import { PunctuationStatus } from "./PunctuationStatus";
 
 interface EnglishPunctuationProps {
   descriptionMode?: "inline" | "tooltip";
@@ -25,6 +26,7 @@ export const EnglishPunctuation: React.FC<EnglishPunctuationProps> = React.memo(
         description={t("settings.advanced.englishPunctuation.description")}
         descriptionMode={descriptionMode}
         grouped={grouped}
+        status={enabled ? <PunctuationStatus language="en" /> : undefined}
       />
     );
   },

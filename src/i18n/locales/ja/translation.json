@@ -632,7 +632,15 @@
       },
       "englishPunctuation": {
         "title": "English Punctuation",
-        "description": "Adds commas, full stops and question marks to text from the English model, on device, keeping its own. Downloads a 210 MB model the first time. Turn off to keep its text as is."
+        "description": "Adds commas, full stops and question marks to text from the English model, on device, keeping its own. Turn off to keep its text as is."
+      },
+      "punctuationModel": {
+        "notDownloaded": "Model not downloaded ({{size}})",
+        "download": "Download",
+        "downloading": "Downloading… {{percent}}%",
+        "ready": "Model ready",
+        "failed": "Download failed",
+        "retry": "Retry"
       },
       "fillerWordRemoval": {
         "title": "フィラー語を削除",
@@ -1000,7 +1008,8 @@
         },
         "appName": "Kothon",
         "by": "by Omnixima"
-      }
+      },
+      "build": "build {{build}} · {{commit}}"
     },
     "englishDictation": {
       "title": "English Dictation",
@@ -1069,7 +1078,11 @@
     "filePostProcessFailedTitle": "後処理なしで文字起こししました",
     "filePostProcessFailed": "後処理が完了しなかったため、文字起こしをそのまま保存しました。",
     "fileTranscriptionFailedTitle": "ファイルの文字起こしに失敗しました",
-    "transcriptionFailedTitle": "文字起こしに失敗しました"
+    "transcriptionFailedTitle": "文字起こしに失敗しました",
+    "punctuationDownloadFailed": {
+      "en": "Couldn't Download English Punctuation",
+      "bn": "Couldn't Download Bengali Punctuation"
+    }
   },
   "notices": {
     "errorOne": "エラー {{n}} 件",

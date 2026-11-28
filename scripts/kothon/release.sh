@@ -9,6 +9,8 @@
 #     means existing installs can never update again)
 #
 # Usage: scripts/kothon/release.sh            # version from tauri.conf.json
+#        KOTHON_BUILD=6 scripts/kothon/release.sh   # build number shown in the
+#        app (Settings > About, tray) and as CFBundleVersion; default "dev"
 # Output: release/<version>/ with Kothon_<v>_aarch64.dmg,
 #         Kothon_<v>_aarch64.app.tar.gz(.sig) and latest.json.
 # Then: gh release create v<version> release/<version>/* --title "Kothon <version>"
@@ -26,14 +28,21 @@ BUNDLE="src-tauri/target/release/bundle"
 
 [ -n "$IDENTITY" ] || { echo "No Developer ID Application certificate found" >&2; exit 1; }
 [ -f "$KEY" ] || { echo "Updater key missing: $KEY" >&2; exit 1; }
-echo "Kothon $VERSION, signing as: $IDENTITY"
+BUILD="${KOTHON_BUILD:-dev}"
+echo "Kothon $VERSION (build $BUILD), signing as: $IDENTITY"
+# CFBundleVersion must be numeric; a "dev" build keeps the version there.
+BUNDLE_CONFIG=()
+if [[ "$BUILD" =~ ^[0-9]+$ ]]; then
+  BUNDLE_CONFIG=(--config "{\"bundle\":{\"macOS\":{\"bundleVersion\":\"$BUILD\"}}}")
+fi
 
 # 1. Signed build (app + dmg + updater tarball).
 APPLE_SIGNING_IDENTITY="$IDENTITY" \
 TAURI_SIGNING_PRIVATE_KEY="$(cat "$KEY")" \
 TAURI_SIGNING_PRIVATE_KEY_PASSWORD="" \
 CMAKE_POLICY_VERSION_MINIMUM=3.5 \
-  bun run tauri build --bundles app,dmg
+KOTHON_BUILD="$BUILD" \
+  bun run tauri build --bundles app,dmg "${BUNDLE_CONFIG[@]}"
 
 APP="$BUNDLE/macos/Kothon.app"
 DMG="$(ls "$BUNDLE"/dmg/Kothon_"$VERSION"_*.dmg | head -1)"

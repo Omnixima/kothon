@@ -615,10 +615,11 @@ pub fn tray_tooltip() -> String {
 }
 
 fn version_label() -> String {
+    let build = crate::kothon_build::short_label();
     if cfg!(debug_assertions) {
-        format!("Kothon v{} (Dev)", env!("CARGO_PKG_VERSION"))
+        format!("Kothon v{} ({build}, Dev)", env!("CARGO_PKG_VERSION"))
     } else {
-        format!("Kothon v{}", env!("CARGO_PKG_VERSION"))
+        format!("Kothon v{} ({build})", env!("CARGO_PKG_VERSION"))
     }
 }
 

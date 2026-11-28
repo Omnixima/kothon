@@ -238,45 +238,49 @@ pub fn preload_in_background() {
 /// Where the punctuation model downloads from.
 const PUNCT_REPO_URL: &str =
     "https://huggingface.co/omnixima/bangla-punctuation-muril6/resolve/main";
-/// The model file's SHA-256, checked after download.
-const PUNCT_WEIGHTS_SHA256: &str =
-    "105e9d31a4a027dd2ceb8a34db2281df7e76a0da241b35f10cd7a9edc33c3c13";
+
+/// The model's files; the weights last, as their presence marks the model
+/// installed.
+const PUNCT_FILES: [crate::kothon_punct_download::RemoteFile; 3] = [
+    crate::kothon_punct_download::RemoteFile {
+        name: "config.json",
+        size: 837,
+        sha256: None,
+    },
+    crate::kothon_punct_download::RemoteFile {
+        name: "tokenizer.json",
+        size: 849_237,
+        sha256: None,
+    },
+    crate::kothon_punct_download::RemoteFile {
+        name: "model.safetensors",
+        size: 127_012_976,
+        sha256: Some("105e9d31a4a027dd2ceb8a34db2281df7e76a0da241b35f10cd7a9edc33c3c13"),
+    },
+];
+
+/// Bytes to download for the Bengali punctuation model.
+pub fn download_size() -> u64 {
+    crate::kothon_punct_download::total_size(&PUNCT_FILES)
+}
 
 static DOWNLOADING: once_cell::sync::Lazy<tokio::sync::Mutex<()>> =
     once_cell::sync::Lazy::new(|| tokio::sync::Mutex::new(()));
 
-/// Fetch the punctuation model's files into `<models dir>/bn-punct-muril6`.
-async fn download(models_dir: &Path) -> Result<()> {
-    use sha2::{Digest, Sha256};
+/// Fetch the punctuation model's files into `<models dir>/bn-punct-muril6`,
+/// reporting progress as `kothon-punct-bn`.
+pub async fn download(models_dir: &Path) -> Result<()> {
     let _one_at_a_time = DOWNLOADING.lock().await;
     if is_installed(models_dir) {
         return Ok(());
     }
-    let dir = models_dir.join(PUNCT_DIR);
-    std::fs::create_dir_all(&dir)?;
-    let client = reqwest::Client::new();
-    // Weights last: their presence marks the model as installed.
-    for name in ["config.json", "tokenizer.json", "model.safetensors"] {
-        let url = format!("{PUNCT_REPO_URL}/{name}");
-        let bytes = client
-            .get(&url)
-            .send()
-            .await?
-            .error_for_status()?
-            .bytes()
-            .await?;
-        if name == "model.safetensors" {
-            let digest = format!("{:x}", Sha256::digest(&bytes));
-            if digest != PUNCT_WEIGHTS_SHA256 {
-                return Err(anyhow!("checksum mismatch for {name}"));
-            }
-        }
-        let partial = dir.join(format!("{name}.partial"));
-        std::fs::write(&partial, &bytes)?;
-        std::fs::rename(&partial, dir.join(name))?;
-    }
-    info!("Kothon: downloaded the Bengali punctuation model");
-    Ok(())
+    crate::kothon_punct_download::fetch(
+        crate::kothon_punct_download::BN_ID,
+        PUNCT_REPO_URL,
+        &PUNCT_FILES,
+        &models_dir.join(PUNCT_DIR),
+    )
+    .await
 }
 
 pub fn models_dir() -> Option<PathBuf> {

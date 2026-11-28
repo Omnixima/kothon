@@ -12,6 +12,8 @@ interface SettingContainerProps {
   tooltipPosition?: "top" | "bottom";
   /** Horizontal only: the control takes the row's free width, for content that fits itself to it. */
   grow?: boolean;
+  /** Horizontal only: a quiet status line under the title. */
+  status?: React.ReactNode;
 }
 
 export const SettingContainer: React.FC<SettingContainerProps> = ({
@@ -24,6 +26,7 @@ export const SettingContainer: React.FC<SettingContainerProps> = ({
   disabled = false,
   tooltipPosition = "top",
   grow = false,
+  status,
 }) => {
   const info = (
     <InfoTooltip
@@ -91,6 +94,7 @@ export const SettingContainer: React.FC<SettingContainerProps> = ({
             </h3>
             {info}
           </div>
+          {status}
         </div>
         <div className={controlClasses}>{children}</div>
       </div>
@@ -106,6 +110,7 @@ export const SettingContainer: React.FC<SettingContainerProps> = ({
         <p className={`text-sm ${disabled ? "opacity-50" : ""}`}>
           {description}
         </p>
+        {status}
       </div>
       <div className={controlClasses}>{children}</div>
     </div>

@@ -203,6 +203,18 @@ const answers: Record<string, unknown> = {
     supported: true,
     overall_access: "allowed",
   },
+  // Kothon: build number, and the punctuation models (?punct=ready has the
+  // English one on disk too).
+  get_build_info: { build: "6", commit: "fadbef8d" },
+  get_punctuation_models: [
+    {
+      id: "kothon-punct-en",
+      language: "en",
+      installed: params.get("punct") === "ready",
+      size_mb: 200.4,
+    },
+    { id: "kothon-punct-bn", language: "bn", installed: true, size_mb: 122.0 },
+  ],
 };
 
 mockIPC((cmd) => {

@@ -632,7 +632,15 @@
       },
       "englishPunctuation": {
         "title": "English Punctuation",
-        "description": "Adds commas, full stops and question marks to text from the English model, on device, keeping its own. Downloads a 210 MB model the first time. Turn off to keep its text as is."
+        "description": "Adds commas, full stops and question marks to text from the English model, on device, keeping its own. Turn off to keep its text as is."
+      },
+      "punctuationModel": {
+        "notDownloaded": "Model not downloaded ({{size}})",
+        "download": "Download",
+        "downloading": "Downloading… {{percent}}%",
+        "ready": "Model ready",
+        "failed": "Download failed",
+        "retry": "Retry"
       },
       "fillerWordRemoval": {
         "title": "Loại bỏ từ đệm",
@@ -1000,7 +1008,8 @@
         },
         "appName": "Kothon",
         "by": "by Omnixima"
-      }
+      },
+      "build": "build {{build}} · {{commit}}"
     },
     "englishDictation": {
       "title": "English Dictation",
@@ -1069,7 +1078,11 @@
     "filePostProcessFailedTitle": "Đã chép lời không qua xử lý sau",
     "filePostProcessFailed": "Xử lý sau chưa hoàn tất nên bản chép lời được lưu nguyên trạng.",
     "fileTranscriptionFailedTitle": "Phiên âm tệp thất bại",
-    "transcriptionFailedTitle": "Phiên âm thất bại"
+    "transcriptionFailedTitle": "Phiên âm thất bại",
+    "punctuationDownloadFailed": {
+      "en": "Couldn't Download English Punctuation",
+      "bn": "Couldn't Download Bengali Punctuation"
+    }
   },
   "notices": {
     "errorOne": "{{n}} lỗi",

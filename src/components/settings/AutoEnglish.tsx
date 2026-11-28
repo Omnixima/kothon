@@ -6,6 +6,7 @@ import { getTranslatedModelName } from "@/lib/utils/modelTranslation";
 import { Dropdown } from "../ui/Dropdown";
 import { SettingContainer } from "../ui/SettingContainer";
 import { useSettings } from "../../hooks/useSettings";
+import { usePunctuationModel } from "../../hooks/usePunctuationModel";
 
 interface AutoEnglishProps {
   descriptionMode?: "inline" | "tooltip";
@@ -24,6 +25,7 @@ export const AutoEnglish: React.FC<AutoEnglishProps> = React.memo(
     const { getSetting, updateSetting, isUpdating } = useSettings();
     const models = useModelStore((s) => s.models);
     const selected = getSetting("kothon_english_model") ?? null;
+    const punct = usePunctuationModel("en");
 
     const english = models.filter(
       (m) =>
@@ -44,6 +46,15 @@ export const AutoEnglish: React.FC<AutoEnglishProps> = React.memo(
       updateSetting("kothon_english_model", id);
       // The switch needs the language detector; a no-op when it's there.
       if (id) void commands.downloadLanguageDetector();
+      // And the English punctuation model, shown in its own row.
+      if (
+        id &&
+        (getSetting("english_punctuation_enabled") ?? true) &&
+        punct.installed === false &&
+        !punct.downloading
+      ) {
+        void punct.download();
+      }
     };
 
     return (

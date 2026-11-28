@@ -1066,6 +1066,7 @@ impl ModelManager {
         // Kothon: Bengali models placed in the models directory, and where the
         // Bengali punctuation model lives.
         crate::kothon_punct::set_models_dir(&models_dir);
+        crate::kothon_punct_download::set_app_handle(app_handle);
         crate::kothon::seed_bengali_models(&models_dir, &mut available_models);
 
         // Auto-discover custom transcribe-cpp models (.bin / .gguf) in the models directory

@@ -389,53 +389,42 @@ pub fn preload_in_background() {
 /// Where the model downloads from, pinned to one revision.
 // TODO(release): switch to an omnixima mirror of these two files.
 const PUNCT_EN_REPO_URL: &str = "https://huggingface.co/1-800-BAD-CODE/punctuation_fullstop_truecase_english/resolve/b26fd1c40e88678859048898218ea4edcc24c84a";
-/// Each file's SHA-256, checked after download.
-const PUNCT_EN_FILES: [(&str, &str); 2] = [
-    (
-        SPM_FILE,
-        "9e86d0263de80b3b68327a21f5350c8cdf846e4c4400253c9baf05e3d44871c3",
-    ),
-    (
-        MODEL_FILE,
-        "dd922d459da618cd324280889740608b76fb3e9e61d3f402291be1251f91421b",
-    ),
+/// The model's files; the ONNX file last, as its presence marks the model
+/// installed.
+const PUNCT_EN_FILES: [crate::kothon_punct_download::RemoteFile; 2] = [
+    crate::kothon_punct_download::RemoteFile {
+        name: SPM_FILE,
+        size: 587_902,
+        sha256: Some("9e86d0263de80b3b68327a21f5350c8cdf846e4c4400253c9baf05e3d44871c3"),
+    },
+    crate::kothon_punct_download::RemoteFile {
+        name: MODEL_FILE,
+        size: 209_532_928,
+        sha256: Some("dd922d459da618cd324280889740608b76fb3e9e61d3f402291be1251f91421b"),
+    },
 ];
+
+/// Bytes to download for the English punctuation model.
+pub fn download_size() -> u64 {
+    crate::kothon_punct_download::total_size(&PUNCT_EN_FILES)
+}
 
 static DOWNLOADING: Lazy<tokio::sync::Mutex<()>> = Lazy::new(|| tokio::sync::Mutex::new(()));
 
-/// Fetch the model's files into `<models dir>/en-punct-pcs`.
-async fn download(models_dir: &Path) -> Result<()> {
-    use sha2::{Digest, Sha256};
+/// Fetch the model's files into `<models dir>/en-punct-pcs`, reporting
+/// progress as `kothon-punct-en`.
+pub async fn download(models_dir: &Path) -> Result<()> {
     let _one_at_a_time = DOWNLOADING.lock().await;
     if is_installed(models_dir) {
         return Ok(());
     }
-    let dir = models_dir.join(PUNCT_EN_DIR);
-    std::fs::create_dir_all(&dir)?;
-    let client = reqwest::Client::new();
-    // The ONNX file last: its presence marks the model as installed.
-    for (name, sha256) in PUNCT_EN_FILES {
-        if dir.join(name).exists() {
-            continue;
-        }
-        let url = format!("{PUNCT_EN_REPO_URL}/{name}");
-        let bytes = client
-            .get(&url)
-            .send()
-            .await?
-            .error_for_status()?
-            .bytes()
-            .await?;
-        let digest = format!("{:x}", Sha256::digest(&bytes));
-        if digest != sha256 {
-            return Err(anyhow!("checksum mismatch for {name}"));
-        }
-        let partial = dir.join(format!("{name}.partial"));
-        std::fs::write(&partial, &bytes)?;
-        std::fs::rename(&partial, dir.join(name))?;
-    }
-    info!("Kothon: downloaded the English punctuation model");
-    Ok(())
+    crate::kothon_punct_download::fetch(
+        crate::kothon_punct_download::EN_ID,
+        PUNCT_EN_REPO_URL,
+        &PUNCT_EN_FILES,
+        &models_dir.join(PUNCT_EN_DIR),
+    )
+    .await
 }
 
 #[cfg(test)]

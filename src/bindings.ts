@@ -439,6 +439,27 @@ async changeEnglishPunctuationEnabledSetting(enabled: boolean) : Promise<Result<
     else return { status: "error", error: e  as any };
 }
 },
+async getBuildInfo() : Promise<BuildInfo> {
+    return await TAURI_INVOKE("get_build_info");
+},
+/**
+ * The punctuation models and whether each is on disk.
+ */
+async getPunctuationModels() : Promise<PunctuationModel[]> {
+    return await TAURI_INVOKE("get_punctuation_models");
+},
+/**
+ * Download a punctuation model (`en` or `bn`) now, then load it. Progress
+ * and the outcome arrive as model download events for its id.
+ */
+async downloadPunctuationModel(language: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("download_punctuation_model", { language }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async changeBengaliStandardSpellingSetting(enabled: boolean) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("change_bengali_standard_spelling_setting", { enabled }) };
@@ -1364,6 +1385,7 @@ export type AutoUnavailableReason =
 { kind: "no_match" }
 export type AvailableAccelerators = { transcribe: string[]; gpu_devices: GpuDeviceOption[] }
 export type BindingResponse = { success: boolean; binding: ShortcutBinding | null; error: string | null }
+export type BuildInfo = { build: string; commit: string }
 /**
  * Script applied to Mandarin and Cantonese output. Traditional carries its region
  * (Taiwan vs Hong Kong forms, e.g. 裡/裏) rather than guessing it.
@@ -1580,6 +1602,18 @@ export type PostProcessApiFormat =
  */
 "anthropic"
 export type PostProcessProvider = { id: string; label: string; base_url: string; allow_base_url_edit?: boolean; models_endpoint?: string | null; supports_structured_output?: boolean; api_format?: PostProcessApiFormat }
+/**
+ * A punctuation model, as the settings show it.
+ */
+export type PunctuationModel = { 
+/**
+ * Its progress id (`kothon-punct-en` / `kothon-punct-bn`).
+ */
+id: string; 
+/**
+ * `en` or `bn`.
+ */
+language: string; installed: boolean; size_mb: number }
 /**
  * Recording phase events for windows that follow along (onboarding's Try it).
  */

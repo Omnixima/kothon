@@ -36,7 +36,38 @@ fn main() {
     // Must run after transcribe staging because that helper recreates transcribe-libs/.
     stage_vc_runtime_dlls();
 
+    embed_build_info();
+
     tauri_build::build()
+}
+
+/// Kothon: the build number (`KOTHON_BUILD`, `dev` by default) and short git
+/// commit, for `kothon_build`.
+fn embed_build_info() {
+    println!("cargo:rerun-if-env-changed=KOTHON_BUILD");
+    let build = std::env::var("KOTHON_BUILD")
+        .ok()
+        .filter(|b| !b.trim().is_empty())
+        .unwrap_or_else(|| "dev".to_string());
+    let git = |args: &[&str]| {
+        std::process::Command::new("git")
+            .args(args)
+            .output()
+            .ok()
+            .filter(|o| o.status.success())
+            .and_then(|o| String::from_utf8(o.stdout).ok())
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+    };
+    let commit = git(&["rev-parse", "--short=8", "HEAD"]).unwrap_or_else(|| "unknown".to_string());
+    // Rebuild when HEAD moves (a new commit or a checkout).
+    for path in ["HEAD", "logs/HEAD"] {
+        if let Some(p) = git(&["rev-parse", "--git-path", path]) {
+            println!("cargo:rerun-if-changed={p}");
+        }
+    }
+    println!("cargo:rustc-env=KOTHON_BUILD={build}");
+    println!("cargo:rustc-env=KOTHON_COMMIT={commit}");
 }
 
 /// Link clang's compiler runtime, which provides `__isPlatformVersionAtLeast`.

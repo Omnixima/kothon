@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { getVersion } from "@tauri-apps/api/app";
+import { commands, type BuildInfo } from "@/bindings";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { SettingsGroup } from "../../ui/SettingsGroup";
 import { BetaBadge, ISSUES_URL } from "../../shared/BetaBadge";
@@ -106,8 +107,13 @@ const CreditList: React.FC<{ title: string; credits: Credit[] }> = ({
 export const AboutSettings: React.FC = () => {
   const { t } = useTranslation();
   const [version, setVersion] = useState("");
+  const [build, setBuild] = useState<BuildInfo | null>(null);
 
   useEffect(() => {
+    commands
+      .getBuildInfo()
+      .then(setBuild)
+      .catch(() => setBuild(null));
     const fetchVersion = async () => {
       try {
         const appVersion = await getVersion();
@@ -146,6 +152,14 @@ export const AboutSettings: React.FC = () => {
             <span className="mb-1 flex items-center gap-2">
               {/* eslint-disable-next-line i18next/no-literal-string */}
               <span className="text-sm font-mono text-ink-3">v{version}</span>
+              {build && (
+                <span className="text-xs font-mono text-ink-3">
+                  {t("settings.about.build", {
+                    build: build.build,
+                    commit: build.commit,
+                  })}
+                </span>
+              )}
               <BetaBadge />
             </span>
           </div>

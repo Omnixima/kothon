@@ -5,6 +5,7 @@ import { listen } from "@tauri-apps/api/event";
 import { commands, type ModelInfo } from "@/bindings";
 import i18n from "@/i18n";
 import { notify, useNoticeStore } from "@/stores/noticeStore";
+import { punctuationLanguageOf } from "@/lib/punctuation";
 
 const downloadNoticeKey = (modelId: string) => `model-download:${modelId}`;
 
@@ -294,10 +295,21 @@ export const useModelStore = create<ModelsStore>()(
               state.error = error;
             }),
           );
+          // Kothon: a punctuation model says which, and offers a retry.
+          const punctuation = punctuationLanguageOf(modelId);
           notify({
-            title: i18n.t("errors.modelDownloadFailed"),
+            title: punctuation
+              ? i18n.t(`errors.punctuationDownloadFailed.${punctuation}`)
+              : i18n.t("errors.modelDownloadFailed"),
             detail: error,
             key: downloadNoticeKey(modelId),
+            action: punctuation
+              ? {
+                  label: i18n.t("settings.advanced.punctuationModel.retry"),
+                  onClick: () =>
+                    void commands.downloadPunctuationModel(punctuation),
+                }
+              : undefined,
           });
         },
       );
