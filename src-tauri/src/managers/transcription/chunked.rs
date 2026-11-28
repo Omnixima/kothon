@@ -54,6 +54,8 @@ pub(super) struct ChunkedDecode<'a> {
     /// The first run that failed or was cancelled; nothing more is decoded
     /// after it.
     failure: Option<EngineError>,
+    /// Kothon: a live preview of the chunks and the open segment.
+    preview: Option<super::preview::PreviewSession>,
 }
 
 impl<'a> ChunkedDecode<'a> {
@@ -74,7 +76,14 @@ impl<'a> ChunkedDecode<'a> {
             chunker: Chunker::new(Box::new(move || create_detector(backend, &app_handle))),
             transcripts: Vec::new(),
             failure: None,
+            preview: None,
         }
+    }
+
+    /// Show the decode live while recording.
+    pub(super) fn with_preview(mut self, preview: Option<super::preview::PreviewSession>) -> Self {
+        self.preview = preview;
+        self
     }
 
     /// A whole clip's chunks, decoded in order, and the setup they ran with.
@@ -112,13 +121,23 @@ impl<'a> ChunkedDecode<'a> {
         if self.failure.is_some() {
             return;
         }
+        let decoded = self.transcripts.len();
         let chunks = self.chunker.push(pcm);
         self.decode(chunks);
+        if let Some(preview) = &mut self.preview {
+            if self.transcripts.len() > decoded {
+                let texts: Vec<&str> = self.transcripts.iter().map(|t| t.text.as_str()).collect();
+                preview.commit(crate::audio_toolkit::chunking::join_transcripts(&texts));
+            }
+            preview.tick(self.chunker.pending());
+        }
     }
 
     /// Decodes what is left. Every chunk's transcript in order and the setup
     /// they ran with, or the run that failed or was cancelled.
     pub(super) fn finish(mut self) -> Result<(Vec<Transcript>, RunSetup), EngineError> {
+        // The recording is over: a preview still running is ignored.
+        self.preview = None;
         if self.failure.is_none() {
             let chunks = self.chunker.finish();
             self.decode(chunks);

@@ -626,6 +626,10 @@
           "earshot": "Earshot"
         }
       },
+      "banglaLivePreview": {
+        "title": "Live Bangla Preview",
+        "description": "Shows Bangla text in the recording bubble while you speak, with the Bangla Conformer and the Live overlay. The pasted text is still the full, punctuated version."
+      },
       "bengaliPunctuation": {
         "title": "Bengali Punctuation",
         "description": "Adds dandas, commas and question marks to text from the Bengali models, on device. Turn off to keep raw text."

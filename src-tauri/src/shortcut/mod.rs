@@ -1596,6 +1596,15 @@ pub fn change_english_punctuation_enabled_setting(
 
 #[tauri::command]
 #[specta::specta]
+pub fn change_bangla_live_preview_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.bangla_live_preview = enabled;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
 pub fn change_bengali_standard_spelling_setting(
     app: AppHandle,
     enabled: bool,

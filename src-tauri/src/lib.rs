@@ -752,6 +752,7 @@ pub fn run(cli_args: CliArgs) {
             shortcut::change_filler_word_removal_enabled_setting,
             shortcut::change_bengali_punctuation_enabled_setting,
             shortcut::change_english_punctuation_enabled_setting,
+            shortcut::change_bangla_live_preview_setting,
             kothon_build::get_build_info,
             kothon_punct_download::get_punctuation_models,
             kothon_punct_download::download_punctuation_model,

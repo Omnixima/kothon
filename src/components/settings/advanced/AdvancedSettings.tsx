@@ -27,6 +27,7 @@ import { AirPodsMode } from "../AirPodsMode";
 import { FillerWordRemoval } from "../FillerWordRemoval";
 import { BengaliPunctuation } from "../BengaliPunctuation";
 import { EnglishPunctuation } from "../EnglishPunctuation";
+import { BanglaLivePreview } from "../BanglaLivePreview";
 import { BengaliSpelling } from "../BengaliSpelling";
 import { EnglishWords } from "../EnglishWords";
 import { AutoEnglish } from "../AutoEnglish";
@@ -68,6 +69,7 @@ export const AdvancedSettings: React.FC = () => {
         <VoiceActivityDetection descriptionMode="tooltip" grouped={true} />
         <LongFormChunking descriptionMode="tooltip" grouped={true} />
         <FillerWordRemoval descriptionMode="tooltip" grouped={true} />
+        <BanglaLivePreview descriptionMode="tooltip" grouped={true} />
         <BengaliPunctuation descriptionMode="tooltip" grouped={true} />
         <EnglishPunctuation descriptionMode="tooltip" grouped={true} />
         <BengaliSpelling descriptionMode="tooltip" grouped={true} />

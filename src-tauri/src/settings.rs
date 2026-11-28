@@ -540,6 +540,9 @@ pub struct AppSettings {
     /// model's output (English shortcut and Auto English).
     #[serde(default = "default_english_punctuation_enabled")]
     pub english_punctuation_enabled: bool,
+    /// Kothon: show Bengali text in the recording overlay while speaking.
+    #[serde(default = "default_bangla_live_preview")]
+    pub bangla_live_preview: bool,
     /// Kothon: standard Bengali spelling (প্রমিত বানান) for Bengali models' output.
     #[serde(default = "default_bengali_standard_spelling")]
     pub bengali_standard_spelling: bool,
@@ -690,6 +693,10 @@ fn default_bengali_punctuation_enabled() -> bool {
 }
 
 fn default_english_punctuation_enabled() -> bool {
+    true
+}
+
+fn default_bangla_live_preview() -> bool {
     true
 }
 
@@ -1145,6 +1152,7 @@ pub fn get_default_settings() -> AppSettings {
         filler_word_removal_enabled: default_filler_word_removal_enabled(),
         bengali_punctuation_enabled: default_bengali_punctuation_enabled(),
         english_punctuation_enabled: default_english_punctuation_enabled(),
+        bangla_live_preview: default_bangla_live_preview(),
         bengali_standard_spelling: default_bengali_standard_spelling(),
         learn_from_corrections_enabled: true,
         history_enabled: true,

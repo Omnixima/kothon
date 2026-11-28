@@ -624,8 +624,15 @@ impl ShortcutAction for TranscribeAction {
         // doesn't stream (or whose capability is not known yet) gets the compact
         // pill instead of an oversized transparent live window.
         let overlay_started = Instant::now();
+        // Kothon: a live Bengali preview needs the live overlay too.
+        let kothon_live_preview = !english
+            && settings.bangla_live_preview
+            && settings.long_form_chunking
+            && crate::kothon::live_preview_model(&settings.selected_model);
         match settings.overlay_style {
-            OverlayStyle::Live if model_supports_streaming => utils::show_streaming_overlay(app),
+            OverlayStyle::Live if model_supports_streaming || kothon_live_preview => {
+                utils::show_streaming_overlay(app)
+            }
             OverlayStyle::Live | OverlayStyle::Minimal => show_recording_overlay(app),
             OverlayStyle::None => {} // show_overlay_state no-ops on None anyway
         }

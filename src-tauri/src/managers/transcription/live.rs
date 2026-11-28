@@ -61,17 +61,24 @@ impl<'a> LiveSession<'a> {
             LiveDecode::Chunked => {
                 info!("Live long-form chunking started (model '{}')", model_id);
                 let backend = settings.vad_backend;
-                LiveDecoder::Chunked(Box::new(ChunkedDecode::new(
-                    tm,
-                    tm.engine.cancel_mark(),
-                    ChunkSetup::Pending(Box::new(PendingSetup {
-                        plan,
-                        info: info.clone(),
-                        settings,
-                    })),
-                    model_id,
-                    backend,
-                )))
+                let preview = tm.kothon_preview_session(&settings, model_id);
+                if preview.is_some() {
+                    info!("Kothon: live preview on");
+                }
+                LiveDecoder::Chunked(Box::new(
+                    ChunkedDecode::new(
+                        tm,
+                        tm.engine.cancel_mark(),
+                        ChunkSetup::Pending(Box::new(PendingSetup {
+                            plan,
+                            info: info.clone(),
+                            settings,
+                        })),
+                        model_id,
+                        backend,
+                    )
+                    .with_preview(preview),
+                ))
             }
         };
         Some(Self { decoder })

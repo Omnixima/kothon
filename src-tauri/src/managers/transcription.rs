@@ -41,6 +41,7 @@ mod chunked;
 mod job;
 mod live;
 pub mod policy;
+mod preview;
 
 pub use job::ChunkControl;
 
@@ -284,6 +285,8 @@ pub struct TranscriptionManager {
     /// dictations switch to when the detector hears English.
     kothon_english_engine: EngineSupervisor,
     kothon_english_loaded: Arc<Mutex<Option<PathBuf>>>,
+    /// Kothon: the CPU engine that previews a Bengali dictation live.
+    kothon_preview: preview::Previewer,
 }
 
 impl TranscriptionManager {
@@ -307,6 +310,7 @@ impl TranscriptionManager {
             language_detector: Arc::new(LanguageDetector::default()),
             kothon_english_engine: EngineSupervisor::new(!transcribe_gpu_disabled_for_host()),
             kothon_english_loaded: Arc::new(Mutex::new(None)),
+            kothon_preview: preview::Previewer::new(),
         };
 
         // Start the idle watcher
@@ -488,6 +492,7 @@ impl TranscriptionManager {
             let _ = self.kothon_english_engine.unload();
             crate::kothon_punct_en::unload();
         }
+        self.kothon_preview.unload();
         {
             let mut current_model = self.current_model_id.lock().unwrap();
             *current_model = None;
@@ -663,6 +668,18 @@ impl TranscriptionManager {
             std::thread::spawn(move || {
                 if let Some(tm) = app.try_state::<Arc<TranscriptionManager>>() {
                     tm.kothon_preload_english();
+                }
+            });
+        }
+        // Kothon: and the live preview's CPU engine, when it's on.
+        if crate::kothon::live_preview_model(model_id)
+            && get_settings(&self.app_handle).bangla_live_preview
+        {
+            let app = self.app_handle.clone();
+            let id = model_id.to_string();
+            std::thread::spawn(move || {
+                if let Some(tm) = app.try_state::<Arc<TranscriptionManager>>() {
+                    tm.kothon_preload_preview(&id);
                 }
             });
         }
@@ -1288,6 +1305,46 @@ impl TranscriptionManager {
             }
         }
         Ok(())
+    }
+
+    /// Kothon: load `model_id` on the live preview's CPU engine.
+    pub fn kothon_preload_preview(&self, model_id: &str) {
+        match self.model_manager.get_model_path(model_id) {
+            Ok(path) => {
+                if let Err(e) = self.kothon_preview.load(&path) {
+                    warn!("Kothon: couldn't load the live preview engine: {e:#}");
+                }
+            }
+            Err(e) => warn!("Kothon: no model file for the live preview: {e:#}"),
+        }
+    }
+
+    /// Kothon: a live preview for a recording on `model_id`, when it's on and
+    /// its engine is ready.
+    fn kothon_preview_session(
+        &self,
+        settings: &AppSettings,
+        model_id: &str,
+    ) -> Option<preview::PreviewSession> {
+        if !settings.bangla_live_preview || !crate::kothon::live_preview_model(model_id) {
+            return None;
+        }
+        let path = self.model_manager.get_model_path(model_id).ok()?;
+        if !self.kothon_preview.is_loaded(&path) {
+            // Ready for the next recording.
+            let app = self.app_handle.clone();
+            let id = model_id.to_string();
+            std::thread::spawn(move || {
+                if let Some(tm) = app.try_state::<Arc<TranscriptionManager>>() {
+                    tm.kothon_preload_preview(&id);
+                }
+            });
+            return None;
+        }
+        Some(
+            self.kothon_preview
+                .session(self.app_handle.clone(), model_id),
+        )
     }
 
     /// Kothon: whether an English model is loaded for English dictation.
@@ -2471,6 +2528,7 @@ mod tests {
             filler_word_removal_enabled: false,
             bengali_punctuation_enabled: false,
             english_punctuation_enabled: false,
+            bangla_live_preview: false,
             learn_from_corrections_enabled: false,
             history_enabled: true,
             english_words_in_english: false,
@@ -2516,6 +2574,7 @@ mod tests {
             filler_word_removal_enabled: false,
             bengali_punctuation_enabled: false,
             english_punctuation_enabled: false,
+            bangla_live_preview: false,
             learn_from_corrections_enabled: false,
             history_enabled: true,
             english_words_in_english: false,

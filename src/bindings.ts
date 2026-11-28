@@ -439,6 +439,14 @@ async changeEnglishPunctuationEnabledSetting(enabled: boolean) : Promise<Result<
     else return { status: "error", error: e  as any };
 }
 },
+async changeBanglaLivePreviewSetting(enabled: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_bangla_live_preview_setting", { enabled }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async getBuildInfo() : Promise<BuildInfo> {
     return await TAURI_INVOKE("get_build_info");
 },
@@ -1301,6 +1309,10 @@ bengali_punctuation_enabled?: boolean;
  * model's output (English shortcut and Auto English).
  */
 english_punctuation_enabled?: boolean; 
+/**
+ * Kothon: show Bengali text in the recording overlay while speaking.
+ */
+bangla_live_preview?: boolean; 
 /**
  * Kothon: standard Bengali spelling (প্রমিত বানান) for Bengali models' output.
  */

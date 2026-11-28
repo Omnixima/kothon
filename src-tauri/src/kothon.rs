@@ -32,6 +32,8 @@ pub struct BengaliModel {
     /// Run without timestamps. The BengaliAI Whisper fine-tune has no timestamp
     /// tokens, so Whisper's default segment-timestamp decoding must be off.
     pub no_timestamps: bool,
+    /// Fast enough on the CPU for a live preview while the user speaks.
+    pub live_preview: bool,
 }
 
 pub const BENGALI_MODELS: &[BengaliModel] = &[
@@ -46,6 +48,7 @@ pub const BENGALI_MODELS: &[BengaliModel] = &[
         speed_score: 0.95,
         is_recommended: true,
         no_timestamps: false,
+        live_preview: true,
     },
     BengaliModel {
         id: "kothon-bn-whisper-omikhan",
@@ -58,6 +61,8 @@ pub const BENGALI_MODELS: &[BengaliModel] = &[
         speed_score: 0.55,
         is_recommended: false,
         no_timestamps: true,
+        // Whisper medium takes ~2 s on the CPU per preview.
+        live_preview: false,
     },
 ];
 
@@ -86,6 +91,11 @@ pub fn replacement_for(model_id: &str) -> Option<&'static str> {
         "kothon-bn-whisper-medium" => Some("kothon-bn-whisper-omikhan"),
         _ => None,
     }
+}
+
+/// Whether `id` is a Bengali model with a live preview while recording.
+pub fn live_preview_model(id: &str) -> bool {
+    bengali_model(id).is_some_and(|m| m.live_preview)
 }
 
 pub fn bengali_model(id: &str) -> Option<&'static BengaliModel> {
