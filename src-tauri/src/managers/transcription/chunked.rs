@@ -127,7 +127,13 @@ impl<'a> ChunkedDecode<'a> {
         if let Some(preview) = &mut self.preview {
             if self.transcripts.len() > decoded {
                 let texts: Vec<&str> = self.transcripts.iter().map(|t| t.text.as_str()).collect();
-                preview.commit(crate::audio_toolkit::chunking::join_transcripts(&texts));
+                let conf = crate::kothon_auto_english::mean_token_confidence(&self.transcripts);
+                let samples = self.chunker.samples() - self.chunker.pending().len();
+                preview.commit(
+                    crate::audio_toolkit::chunking::join_transcripts(&texts),
+                    samples,
+                    conf,
+                );
             }
             preview.tick(self.chunker.pending());
         }

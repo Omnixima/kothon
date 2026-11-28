@@ -128,7 +128,7 @@ export const AboutSettings: React.FC = () => {
   }, []);
 
   return (
-    <div className="max-w-3xl w-full mx-auto space-y-6">
+    <div className="max-w-5xl w-full mx-auto space-y-6">
       {/* Who makes Kothon: the mark, the version, and Omnixima's few words. */}
       <div className="px-4">
         <div className="min-w-0">

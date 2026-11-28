@@ -73,3 +73,18 @@ results["kothon-bn-whisper-omikhan"] = {
   accuracy: { bn: { error: 15.4 } },
   performance: { accelerated: 18, cpu: 4 },
 };
+
+/** Bengali models with Kothon's live preview while recording (`live_preview`
+ * in kothon.rs): the Conformer, not Whisper. */
+export const KOTHON_LIVE_PREVIEW_MODELS: ReadonlySet<string> = new Set([
+  "kothon-bn-conformer-120m",
+]);
+
+/** Whether a model shows your words live: it streams, or it is a Bengali model
+ * with the live preview while that setting is on. */
+export const showsLivePreview = (
+  info: { id: string; supports_streaming: boolean },
+  banglaLivePreview: boolean,
+): boolean =>
+  info.supports_streaming ||
+  (banglaLivePreview && KOTHON_LIVE_PREVIEW_MODELS.has(info.id));

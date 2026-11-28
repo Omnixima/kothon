@@ -1,4 +1,4 @@
-import { KOTHON_MODELS } from "@/lib/models/kothonCatalog";
+import { KOTHON_MODELS, showsLivePreview } from "@/lib/models/kothonCatalog";
 import type { TFunction } from "i18next";
 import { catalog } from "@handy-computer/models";
 import type { ModelInfo } from "@/bindings";
@@ -28,7 +28,12 @@ const CATALOG_BY_REPO = new Map(
 );
 
 /** An app model as the table shows it, joined to its catalog entry by repo. */
-export const toTableModel = (info: ModelInfo, t: TFunction): TableModel => {
+export const toTableModel = (
+  info: ModelInfo,
+  t: TFunction,
+  /** Kothon's Live Bangla Preview setting. */
+  banglaLivePreview = true,
+): TableModel => {
   const repo = repoIdOf(info);
   const model =
     KOTHON_MODELS[info.id] ??
@@ -38,7 +43,7 @@ export const toTableModel = (info: ModelInfo, t: TFunction): TableModel => {
     name: getTranslatedModelName(info, t),
     description: getTranslatedModelDescription(info, t),
     languages: info.supported_languages,
-    streaming: info.supports_streaming,
+    streaming: showsLivePreview(info, banglaLivePreview),
     translate: info.supports_translation,
     sizeMb: Number(info.size_mb),
     // The file's own, so a different quant found on disk says so.

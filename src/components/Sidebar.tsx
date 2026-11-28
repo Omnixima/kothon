@@ -156,7 +156,7 @@ export const SettingsSubTabs: React.FC<SidebarProps> = ({
     SECTIONS_CONFIG[id].enabled(settings),
   );
   return (
-    <div className="flex w-full max-w-3xl gap-1.5">
+    <div className="flex w-full max-w-5xl gap-1.5">
       {sections.map((id) => (
         <button
           key={id}

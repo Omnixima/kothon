@@ -93,7 +93,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const numberFormat = new Intl.NumberFormat(i18n.language);
 
   return (
-    <div className="grid w-full max-w-4xl grid-cols-[1.35fr_1fr] grid-rows-[auto_1fr] gap-4">
+    <div className="grid w-full max-w-5xl grid-cols-[1.35fr_1fr] grid-rows-[auto_1fr] gap-4">
       {/* Hero: how to dictate, and what was said last. */}
       <section className="row-span-2 flex min-h-[420px] flex-col gap-3.5 rounded-[22px] bg-gradient-to-br from-[#4a0b6b] to-[#2a0040] p-5 text-white shadow-[0_18px_40px_-20px_rgba(63,1,89,0.8)]">
         <span className="text-xs font-semibold uppercase tracking-[1.2px] text-white/65">

@@ -44,6 +44,21 @@ fn window(pending: &[f32]) -> (&[f32], bool) {
     (&pending[start..], start > 0)
 }
 
+/// With Auto English on, how much audio a preview needs before its Bengali
+/// text shows: until then a take that turns out English would flash Bengali
+/// script.
+const JUDGE_SAMPLES: usize = 2 * RATE;
+
+/// Whether a preview's Bengali text should show. With Auto English on, a take
+/// may be English, which the Bengali model decodes as low-confidence
+/// transliteration: show it only once there is enough audio to judge and the
+/// model is as sure as Auto English needs to stay in Bengali.
+fn shows_bangla(auto_english: bool, samples: usize, bn_conf: Option<f32>) -> bool {
+    !auto_english
+        || (samples >= JUDGE_SAMPLES
+            && bn_conf.is_some_and(|c| c >= crate::kothon_auto_english::KOTHON_BN_CONF_MAX))
+}
+
 /// The greyed text: the window's text, marked when it starts mid-segment.
 fn tentative(text: &str, truncated: bool) -> String {
     let text = text.trim();
@@ -114,7 +129,12 @@ impl Previewer {
 
     /// A preview for one recording; dropping it discards any preview still
     /// running.
-    pub(crate) fn session(&self, app: AppHandle, model_id: &str) -> PreviewSession {
+    pub(crate) fn session(
+        &self,
+        app: AppHandle,
+        model_id: &str,
+        auto_english: bool,
+    ) -> PreviewSession {
         let generation = self.generation.fetch_add(1, Ordering::SeqCst) + 1;
         let mut run = RunOptions {
             language: Some("bn".to_string()),
@@ -130,6 +150,7 @@ impl Previewer {
             run,
             last: 0,
             committed: Arc::new(Mutex::new(String::new())),
+            auto_english,
         }
     }
 }
@@ -145,12 +166,21 @@ pub(crate) struct PreviewSession {
     last: usize,
     /// The decoded chunks' text, shown as final.
     committed: Arc<Mutex<String>>,
+    /// Auto English may turn the take English: Bengali text shows only when
+    /// it looks Bengali.
+    auto_english: bool,
 }
 
 impl PreviewSession {
-    /// Chunks were decoded: show their text as final; the open segment
-    /// starts over.
-    pub(crate) fn commit(&mut self, text: String) {
+    /// Chunks were decoded (`samples` long, with the Bengali model's mean
+    /// token confidence `bn_conf`): show their text as final; the open
+    /// segment starts over.
+    pub(crate) fn commit(&mut self, text: String, samples: usize, bn_conf: Option<f32>) {
+        let text = if shows_bangla(self.auto_english, samples, bn_conf) {
+            text
+        } else {
+            String::new()
+        };
         emit_stream_text(&self.app, &text, "");
         *self.committed.lock().unwrap_or_else(|e| e.into_inner()) = text;
         self.last = 0;
@@ -175,6 +205,7 @@ impl PreviewSession {
         );
         let (generation, mine) = (Arc::clone(&self.generation), self.mine);
         let (committed, run) = (Arc::clone(&self.committed), self.run.clone());
+        let (auto_english, samples) = (self.auto_english, audio.len());
         std::thread::spawn(move || {
             let started = Instant::now();
             let result = engine.transcribe(audio, run);
@@ -182,7 +213,17 @@ impl PreviewSession {
                 match result {
                     Ok(t) => {
                         let committed = committed.lock().unwrap_or_else(|e| e.into_inner()).clone();
-                        emit_stream_text(&app, &committed, &tentative(&t.text, truncated));
+                        let conf = crate::kothon_auto_english::mean_token_confidence(
+                            std::slice::from_ref(&t),
+                        );
+                        // A take that sounds English shows no Bengali text:
+                        // the overlay just listens.
+                        let text = if shows_bangla(auto_english, samples, conf) {
+                            tentative(&t.text, truncated)
+                        } else {
+                            String::new()
+                        };
+                        emit_stream_text(&app, &committed, &text);
                         debug!(
                             "Kothon: live preview in {} ms",
                             started.elapsed().as_millis()
@@ -215,6 +256,18 @@ impl Drop for PreviewSession {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bangla_shows_only_when_it_looks_bangla() {
+        // Without Auto English everything shows, from the first preview.
+        assert!(shows_bangla(false, RATE / 2, Some(0.2)));
+        // With it: not before 2 s of audio, however sure.
+        assert!(!shows_bangla(true, RATE, Some(0.99)));
+        // Then only when the Bengali model is sure, as Auto English decides.
+        assert!(shows_bangla(true, 2 * RATE, Some(0.95)));
+        assert!(!shows_bangla(true, 3 * RATE, Some(0.53)), "English take");
+        assert!(!shows_bangla(true, 3 * RATE, None));
+    }
 
     #[test]
     fn previews_every_tick_of_new_audio() {

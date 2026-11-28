@@ -1341,10 +1341,12 @@ impl TranscriptionManager {
             });
             return None;
         }
-        Some(
-            self.kothon_preview
-                .session(self.app_handle.clone(), model_id),
-        )
+        Some(self.kothon_preview.session(
+            self.app_handle.clone(),
+            model_id,
+            // With Auto English on, the take may turn out English.
+            self.kothon_english_target().is_some(),
+        ))
     }
 
     /// Kothon: whether an English model is loaded for English dictation.

@@ -1,6 +1,8 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import type { ModelInfo } from "@/bindings";
+import { showsLivePreview } from "@/lib/models/kothonCatalog";
+import { useSettingsStore } from "@/stores/settingsStore";
 import {
   getTranslatedModelName,
   getTranslatedModelDescription,
@@ -21,6 +23,9 @@ const ModelDropdown: React.FC<ModelDropdownProps> = ({
   onModelSelect,
 }) => {
   const { t } = useTranslation();
+  const livePreview = useSettingsStore(
+    (s) => s.settings?.bangla_live_preview ?? true,
+  );
   const downloadedModels = models.filter((m) => m.is_downloaded);
 
   const handleModelClick = (modelId: string) => {
@@ -69,7 +74,7 @@ const ModelDropdown: React.FC<ModelDropdownProps> = ({
                         {t("modelSelector.custom")}
                       </span>
                     )}
-                    {model.supports_streaming && (
+                    {showsLivePreview(model, livePreview) && (
                       <span className="ms-1.5 text-[10px] font-medium text-logo-primary uppercase">
                         {t("modelSelector.streaming")}
                       </span>

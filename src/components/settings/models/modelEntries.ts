@@ -1,4 +1,5 @@
 /** Models page data: the app's model list joined to the catalog by repo. */
+import { useSettingsStore } from "@/stores/settingsStore";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { create } from "zustand";
@@ -47,14 +48,17 @@ export const useModelEntries = () => {
   const { groups, grading } = useModelCatalog(langs);
   const infos = useModelStore((s) => s.models);
   const current = useModelStore((s) => s.currentModel);
+  const livePreview = useSettingsStore(
+    (s) => s.settings?.bangla_live_preview ?? true,
+  );
 
   const entries = useMemo(
     () =>
       infos
         // Old .bin downloads only while they're still on disk.
         .filter((info) => !isLegacyModel(info) || info.is_downloaded)
-        .map((info) => toTableModel(info, t)),
-    [infos, t],
+        .map((info) => toTableModel(info, t, livePreview)),
+    [infos, t, livePreview],
   );
 
   const facts = useMemo((): Facts => {
