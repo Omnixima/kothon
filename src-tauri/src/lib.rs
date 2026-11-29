@@ -881,6 +881,16 @@ pub fn run(cli_args: CliArgs) {
         .plugin(
             LogBuilder::new()
                 .level(log::LevelFilter::Trace) // Set to most verbose level globally
+                // Kothon: the English punctuator's ONNX runtime (tract) logs
+                // every graph optimisation step at debug, enough to rotate the
+                // log away while it loads.
+                .level_for("tract_core", log::LevelFilter::Warn)
+                .level_for("tract_hir", log::LevelFilter::Warn)
+                .level_for("tract_onnx", log::LevelFilter::Warn)
+                .level_for("tract_onnx_opl", log::LevelFilter::Warn)
+                .level_for("tract_linalg", log::LevelFilter::Warn)
+                .level_for("tract_data", log::LevelFilter::Warn)
+                .level_for("tract_nnef", log::LevelFilter::Warn)
                 .max_file_size(500_000)
                 .rotation_strategy(RotationStrategy::KeepOne)
                 .clear_targets()

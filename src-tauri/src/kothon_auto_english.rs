@@ -24,6 +24,12 @@ pub const KOTHON_BN_CONF_MAX: f32 = 0.9;
 /// The English model's confidence needed to switch on that try.
 pub const KOTHON_EN_CONF_MIN: f32 = 0.93;
 
+/// The confidence check runs only when the detector leaves English possible.
+/// Bengali with English loanwords ("সাইন আপ", "ডোনেশন") can leave the
+/// Bengali model unsure, and the English model then writes a confident wrong
+/// sentence; the detector is certain those are Bengali (p(en) 0.000).
+pub const KOTHON_CONF_MIN_P_EN: f32 = 0.01;
+
 /// What the language detector found in a take's speech.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct LanguageCheck {
@@ -69,8 +75,11 @@ fn first_step_with(check: LanguageCheck, bn_conf: Option<f32>, min_speech: f32) 
         return Step::English;
     }
     let enough_speech = check.speech_secs > 0.0 && check.speech_secs >= min_speech;
+    let english_possible = check.p_en.is_some_and(|p| p >= KOTHON_CONF_MIN_P_EN);
     match bn_conf {
-        Some(conf) if enough_speech && conf < KOTHON_BN_CONF_MAX => Step::TryEnglish,
+        Some(conf) if enough_speech && english_possible && conf < KOTHON_BN_CONF_MAX => {
+            Step::TryEnglish
+        }
         _ => Step::Bangla,
     }
 }
@@ -117,10 +126,13 @@ mod tests {
     #[test]
     fn unsure_bengali_with_enough_speech_tries_english() {
         assert_eq!(
-            first_step(check(Some(0.0), 2.0), Some(0.89)),
+            first_step(check(Some(0.01), 2.0), Some(0.89)),
             Step::TryEnglish
         );
-        assert_eq!(first_step(check(None, 5.0), Some(0.2)), Step::TryEnglish);
+        assert_eq!(
+            first_step(check(Some(0.21), 5.0), Some(0.2)),
+            Step::TryEnglish
+        );
     }
 
     #[test]
@@ -141,9 +153,20 @@ mod tests {
 
     #[test]
     fn zero_min_speech_applies_to_all_lengths_but_not_silence() {
-        let c = |s| check(Some(0.0), s);
+        let c = |s| check(Some(0.1), s);
         assert_eq!(first_step_with(c(0.4), Some(0.5), 0.0), Step::TryEnglish);
         assert_eq!(first_step_with(c(0.0), Some(0.5), 0.0), Step::Bangla);
+    }
+
+    #[test]
+    fn bengali_the_detector_is_sure_of_stays_bengali() {
+        // Mamun's take 578, "দিয়ে আগে সাইন আপ করতে হবে": pasted as "D sign up."
+        assert_eq!(first_step(check(Some(0.0), 2.8), Some(0.86)), Step::Bangla);
+        // Take 581, "এক হাজার টাকা ডোনেশন দিয়া": pasted as "I'm not sure if
+        // I can do."
+        assert_eq!(first_step(check(Some(0.0), 2.7), Some(0.75)), Step::Bangla);
+        // No detector result: no confidence check either.
+        assert_eq!(first_step(check(None, 5.0), Some(0.2)), Step::Bangla);
     }
 
     #[test]
