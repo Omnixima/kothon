@@ -2,8 +2,7 @@
  * Kothon's Bengali models, which live outside the @handy-computer/models
  * catalog. Registering their measured accuracy and speed lets the model table
  * grade them like catalog models instead of showing "?".
- * Error = WER % on the 911-clip FLEURS bn test (punctuation stripped, vowel
- * signs kept); speed = x realtime on an M2 Max (Metal / all CPU cores).
+ * Measured on an M2 Max over 200 FLEURS bn clips (see kothon.rs).
  */
 import { catalog, type CatalogModel } from "@handy-computer/models";
 
@@ -39,18 +38,36 @@ const entry = (
   }) as CatalogModel;
 
 export const KOTHON_MODELS: Record<string, CatalogModel> = {
+  "kothon-bn-fastconformer-116m": entry(
+    "kothon-bn-fastconformer-116m",
+    "Bangla FastConformer (দ্রুত)",
+    "Fast Bengali dictation",
+    "116M",
+    "parakeet",
+    "omnixima/bangla-fastconformer-ctc-116m-gguf",
+  ),
+  "kothon-bn-whisper-medium": entry(
+    "kothon-bn-whisper-medium",
+    "Bangla Whisper Medium (নিখুঁত)",
+    "Most accurate Bengali",
+    "764M",
+    "whisper",
+    "omnixima/bengaliai-whisper-medium-gguf",
+  ),
+  // Experimental extras. No grade: their benchmark scores (read speech) are
+  // better than the defaults', but they make more mistakes in everyday use.
   "kothon-bn-conformer-120m": entry(
     "kothon-bn-conformer-120m",
-    "Bangla Conformer (দ্রুত)",
-    "Fast and accurate Bengali",
+    "Bangla Conformer 120M (পরীক্ষামূলক)",
+    "Experimental, best with clear audio",
     "120M",
     "parakeet",
     "omnixima/bangla-conformer-ctc-120m-gguf",
   ),
   "kothon-bn-whisper-omikhan": entry(
     "kothon-bn-whisper-omikhan",
-    "Bangla Whisper Medium (বিকল্প)",
-    "Alternative Bengali model",
+    "Bangla Whisper OmiKhan (পরীক্ষামূলক)",
+    "Experimental, best with clear audio",
     "764M",
     "whisper",
     "omnixima/bangla-whisper-medium-omikhan-gguf",
@@ -65,18 +82,19 @@ type Results = Record<
   }
 >;
 const results = (catalog.data as unknown as { results: Results }).results;
-results["kothon-bn-conformer-120m"] = {
-  accuracy: { bn: { error: 14.6 } },
-  performance: { accelerated: 227, cpu: 46 },
+results["kothon-bn-fastconformer-116m"] = {
+  accuracy: { bn: { error: 9.0 } },
+  performance: { accelerated: 325, cpu: 110 },
 };
-results["kothon-bn-whisper-omikhan"] = {
-  accuracy: { bn: { error: 15.4 } },
-  performance: { accelerated: 18, cpu: 4 },
+results["kothon-bn-whisper-medium"] = {
+  accuracy: { bn: { error: 8.2 } },
+  performance: { accelerated: 20, cpu: 4 },
 };
 
 /** Bengali models with Kothon's live preview while recording (`live_preview`
- * in kothon.rs): the Conformer, not Whisper. */
+ * in kothon.rs): the CTC models, not Whisper. */
 export const KOTHON_LIVE_PREVIEW_MODELS: ReadonlySet<string> = new Set([
+  "kothon-bn-fastconformer-116m",
   "kothon-bn-conformer-120m",
 ]);
 

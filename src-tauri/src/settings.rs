@@ -1326,7 +1326,7 @@ fn apply_settings_migrations(
 ) -> bool {
     let mut updated = false;
 
-    // Kothon: the Bangla Conformer replaced the FastConformer as the fast model.
+    // Kothon: settings on a retired Bengali model move to its replacement.
     if let Some(new) = crate::kothon::replacement_for(&settings.selected_model) {
         settings.selected_model = new.to_string();
         updated = true;

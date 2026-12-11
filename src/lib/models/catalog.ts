@@ -105,11 +105,10 @@ export const picksFor = (
 ): ModelPick[] => {
   // Kothon: for Bengali, its own models are the pick and the accurate one.
   if (languages.some((l) => l.split("-")[0] === "bn")) {
-    // Whisper Medium is no longer the more accurate one (16.1% vs 14.6% WER),
-    // so only the Conformer carries a badge. The top English-only pick is the
-    // recommendation for Auto English.
+    // The top English-only pick is the recommendation for Auto English.
     const kothon: ModelPick[] = [
-      { model: KOTHON_MODELS["kothon-bn-conformer-120m"], role: "pick" },
+      { model: KOTHON_MODELS["kothon-bn-fastconformer-116m"], role: "pick" },
+      { model: KOTHON_MODELS["kothon-bn-whisper-medium"], role: "accurate" },
     ].filter((p): p is ModelPick => offered(p.model));
     const english = packagePicksFor(["en"], offered).find(
       (p) =>

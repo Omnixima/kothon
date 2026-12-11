@@ -38,15 +38,44 @@ pub struct BengaliModel {
 
 pub const BENGALI_MODELS: &[BengaliModel] = &[
     BengaliModel {
+        id: "kothon-bn-fastconformer-116m",
+        repo_id: "omnixima/bangla-fastconformer-ctc-116m-gguf",
+        filename: "bangla-fastconformer-ctc-116m-Q8_0.gguf",
+        size_mb: 132,
+        name: "Bangla FastConformer (দ্রুত)",
+        description: "Bengali only. 116M FastConformer CTC (kazalbrur, Apache-2.0). Very fast, about 9% WER on FLEURS.",
+        accuracy_score: 0.80,
+        speed_score: 0.98,
+        is_recommended: true,
+        no_timestamps: false,
+        live_preview: true,
+    },
+    BengaliModel {
+        id: "kothon-bn-whisper-medium",
+        repo_id: "omnixima/bengaliai-whisper-medium-gguf",
+        filename: "bengali-whisper-medium-Q8_0.gguf",
+        size_mb: 793,
+        name: "Bangla Whisper Medium (নিখুঁত)",
+        description: "Bengali only. BengaliAI Whisper-medium fine-tune (Apache-2.0). Most accurate, about 8% WER on FLEURS.",
+        accuracy_score: 0.85,
+        speed_score: 0.55,
+        is_recommended: false,
+        no_timestamps: true,
+        // Whisper medium takes ~2 s on the CPU per preview.
+        live_preview: false,
+    },
+    // Optional, experimental: better on read-speech benchmarks (FLEURS, SVQ)
+    // but worse than the two above on everyday, less clear audio.
+    BengaliModel {
         id: "kothon-bn-conformer-120m",
         repo_id: "omnixima/bangla-conformer-ctc-120m-gguf",
         filename: "bangla-conformer-ctc-120m-Q8_0.gguf",
         size_mb: 145,
-        name: "Bangla Conformer (দ্রুত)",
-        description: "Bengali only. 120M Conformer CTC (kazalbrur Bhatiyali, Apache-2.0). Fast, and more accurate than the FastConformer: about 14% WER vs 21% on Google SVQ Bangladesh.",
-        accuracy_score: 0.86,
+        name: "Bangla Conformer 120M (পরীক্ষামূলক)",
+        description: "Bengali only. 120M Conformer CTC (kazalbrur Bhatiyali, Apache-2.0). Experimental: fast and good with clear audio, but more mistakes than দ্রুত in everyday use.",
+        accuracy_score: 0.80,
         speed_score: 0.95,
-        is_recommended: true,
+        is_recommended: false,
         no_timestamps: false,
         live_preview: true,
     },
@@ -55,42 +84,30 @@ pub const BENGALI_MODELS: &[BengaliModel] = &[
         repo_id: "omnixima/bangla-whisper-medium-omikhan-gguf",
         filename: "omikhan-bangla-whisper-medium-Q8_0.gguf",
         size_mb: 793,
-        name: "Bangla Whisper Medium (বিকল্প)",
-        description: "Bengali only. Whisper-medium fine-tune by OmiKhan on BengaliAI's regional model (Apache-2.0). An alternative to the Conformer; slower, about 16% WER on Google SVQ Bangladesh.",
-        accuracy_score: 0.84,
+        name: "Bangla Whisper OmiKhan (পরীক্ষামূলক)",
+        description: "Bengali only. Whisper-medium fine-tune by OmiKhan on BengaliAI's regional model (Apache-2.0). Experimental: good with clear audio, but more mistakes than নিখুঁত in everyday use.",
+        accuracy_score: 0.80,
         speed_score: 0.55,
         is_recommended: false,
         no_timestamps: true,
-        // Whisper medium takes ~2 s on the CPU per preview.
         live_preview: false,
     },
 ];
 
-/// The FastConformer 116M that the Conformer replaced (more errors on every
-/// Bengali test set); settings that still select it move to the Conformer.
-pub const RETIRED_FAST_MODEL: &str = "kothon-bn-fastconformer-116m";
-pub const FAST_MODEL: &str = "kothon-bn-conformer-120m";
+/// Retired Kothon model ids and the ones that replace them in settings.
+/// None today: every Bengali model Kothon has shipped is still offered.
+pub fn replacement_for(_model_id: &str) -> Option<&'static str> {
+    None
+}
 
 /// Hugging Face repos of retired Kothon models, hidden if found in the cache.
-pub fn is_retired_repo(repo_id: &str) -> bool {
-    matches!(
-        repo_id,
-        "omnixima/bangla-fastconformer-ctc-116m-gguf" | "omnixima/bengaliai-whisper-medium-gguf"
-    )
+pub fn is_retired_repo(_repo_id: &str) -> bool {
+    false
 }
 
 /// Files of retired Kothon models, hidden if found in the models directory.
-pub fn is_retired_file(filename: &str) -> bool {
-    filename.starts_with("bangla-fastconformer-ctc-116m") || filename.starts_with("bengali-whisper-medium")
-}
-
-/// A retired Kothon model id and the one that replaces it in settings.
-pub fn replacement_for(model_id: &str) -> Option<&'static str> {
-    match model_id {
-        RETIRED_FAST_MODEL => Some(FAST_MODEL),
-        "kothon-bn-whisper-medium" => Some("kothon-bn-whisper-omikhan"),
-        _ => None,
-    }
+pub fn is_retired_file(_filename: &str) -> bool {
+    false
 }
 
 /// Whether `id` is a Bengali model with a live preview while recording.

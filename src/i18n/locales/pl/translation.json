@@ -628,7 +628,7 @@
       },
       "banglaLivePreview": {
         "title": "Live Bangla Preview",
-        "description": "Shows Bangla text in the recording bubble while you speak, with the Bangla Conformer and the Live overlay. The pasted text is still the full, punctuated version."
+        "description": "Shows Bangla text in the recording bubble while you speak, with the দ্রুত model and the Live overlay. The pasted text is still the full, punctuated version."
       },
       "bengaliPunctuation": {
         "title": "Bengali Punctuation",
@@ -972,8 +972,10 @@
           "silero": "Hears when someone is speaking",
           "tauri": "The app framework",
           "noto": "Google · the Bengali font",
-          "accurate": "OmiKhan/bangla-asr-whisper-medium, on bengaliAI/tugstugi_bengaliai-regional-asr_whisper-medium (Erdene-Ochir Tuguldur, team Chimege)",
-          "fast": "kazalbrur/bangla-asr-conformer-120m-dialects (Bhatiyali)",
+          "accurate": "bengaliAI/tugstugi_bengaliai-asr_whisper-medium · Erdene-Ochir Tuguldur (tugstugi), team Chimege",
+          "fast": "kazalbrur/Bangla-asr-fastconformer-116m-dialects",
+          "conformer": "kazalbrur/bangla-asr-conformer-120m-dialects (Bhatiyali) · experimental",
+          "omikhan": "OmiKhan/bangla-asr-whisper-medium, on bengaliAI/tugstugi_bengaliai-regional-asr_whisper-medium · experimental",
           "punctuation": "SayedShaun/asr-punctuation-restore-bn",
           "whisper": "OpenAI · the original model design"
         },
@@ -1170,9 +1172,9 @@
       "title": "Pick how Kothon listens",
       "body": "Both run fully offline. You can switch any time in Models. The download starts as soon as you pick.",
       "recommended": "Recommended",
-      "accurate": "Alternative",
-      "fastNote": "Instant results and the fewest mistakes. Best for everyday dictation.",
-      "accurateNote": "A different engine (Whisper), slower. Try it if the recommended model struggles with your voice."
+      "accurate": "Most accurate",
+      "fastNote": "Instant results, about 9% word error. Best for everyday dictation.",
+      "accurateNote": "A little slower, about 8% word error. Best for long, careful writing."
     },
     "permissions": {
       "eyebrow": "Access",

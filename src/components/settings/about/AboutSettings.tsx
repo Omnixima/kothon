@@ -32,6 +32,8 @@ type CreditKey =
   | "noto"
   | "accurate"
   | "fast"
+  | "conformer"
+  | "omikhan"
   | "punctuation"
   | "whisper";
 
@@ -62,13 +64,23 @@ const SOFTWARE: Credit[] = [
 
 const MODELS: Credit[] = [
   {
-    key: "fast",
-    name: "Bangla Conformer CTC 120M (দ্রুত)",
+    key: "accurate",
+    name: "BengaliAI Whisper Medium (নিখুঁত)",
     license: "Apache-2.0",
   },
   {
-    key: "accurate",
-    name: "Bangla Whisper Medium (বিকল্প)",
+    key: "fast",
+    name: "Bangla FastConformer CTC 116M (দ্রুত)",
+    license: "Apache-2.0",
+  },
+  {
+    key: "conformer",
+    name: "Bangla Conformer CTC 120M",
+    license: "Apache-2.0",
+  },
+  {
+    key: "omikhan",
+    name: "Bangla Whisper Medium (OmiKhan)",
     license: "Apache-2.0",
   },
   {
