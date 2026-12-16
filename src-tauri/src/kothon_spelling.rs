@@ -94,25 +94,82 @@ const STANDARD: &[(&str, &str)] = &[
 ];
 
 /// Endings a stem may carry and still be rewritten (র, ের, কে, টি, গুলো ...).
-const SUFFIXES: &[&str] = &["", "র", "ের", "কে", "তে", "য়", "ে", "রা", "দের", "টি", "টা", "গুলো", "গুলি", "গুলোর", "টির", "টার", "ও", "ই", "ভাবে", "রাও", "রই", "দেরও", "টিও"];
+const SUFFIXES: &[&str] = &[
+    "",
+    "র",
+    "ের",
+    "কে",
+    "তে",
+    "য়",
+    "ে",
+    "রা",
+    "দের",
+    "টি",
+    "টা",
+    "গুলো",
+    "গুলি",
+    "গুলোর",
+    "টির",
+    "টার",
+    "ও",
+    "ই",
+    "ভাবে",
+    "রাও",
+    "রই",
+    "দেরও",
+    "টিও",
+];
 
 /// Endings of finite verbs: "<verb> কি" is the yes/no particle, not "what".
-const VERB_ENDINGS: &[&str] = &["বে", "বেন", "বি", "ব", "ছে", "ছেন", "ছিস", "ছিল", "ছিলেন", "লো", "ল", "লেন", "লাম", "লে", "তো", "তেন", "চ্ছে", "চ্ছেন", "েন", "ছ", "লি", "বো", "আছে", "নেই", "হয়", "পারে", "পারবে", "যায়", "গেছে", "হবে", "না"];
+const VERB_ENDINGS: &[&str] = &[
+    "বে",
+    "বেন",
+    "বি",
+    "ব",
+    "ছে",
+    "ছেন",
+    "ছিস",
+    "ছিল",
+    "ছিলেন",
+    "লো",
+    "ল",
+    "লেন",
+    "লাম",
+    "লে",
+    "তো",
+    "তেন",
+    "চ্ছে",
+    "চ্ছেন",
+    "েন",
+    "ছ",
+    "লি",
+    "বো",
+    "আছে",
+    "নেই",
+    "হয়",
+    "পারে",
+    "পারবে",
+    "যায়",
+    "গেছে",
+    "হবে",
+    "না",
+];
 
 static MAP: Lazy<HashMap<String, String>> = Lazy::new(|| {
     let mut m = HashMap::new();
     for (old, new) in STANDARD {
         let (old, new) = (clean_unicode(old), clean_unicode(new));
         for s in SUFFIXES {
-            m.entry(format!("{old}{s}")).or_insert_with(|| format!("{new}{s}"));
+            m.entry(format!("{old}{s}"))
+                .or_insert_with(|| format!("{new}{s}"));
         }
     }
     m
 });
 
-static WORD: Lazy<Regex> = Lazy::new(|| Regex::new(r"[\u{0980}-\u{09FF}\u{200C}\u{200D}]+").unwrap());
-static FINAL_KI: Lazy<Regex> =
-    Lazy::new(|| Regex::new(r"(\S+)(\s+)কি(\s*(?:[?।!.]|$))").unwrap());
+static WORD: Lazy<Regex> =
+    Lazy::new(|| Regex::new(r"[\u{0980}-\u{09FF}\u{200C}\u{200D}]+").unwrap());
+static FINAL_KI: Lazy<Regex> = Lazy::new(|| Regex::new(r"(\S+)(\s+)কি(\s*(?:[?।!.]|$))").unwrap());
 
 /// Canonical Bengali code points: what NFC does for Bengali, plus the
 /// precomposed nukta letters NFC leaves decomposed.
@@ -125,8 +182,8 @@ pub fn clean_unicode(text: &str) -> String {
         .replace("\u{09A2}\u{09BC}", "\u{09DD}") // ঢ় → ঢ়
         .replace("\u{09A4}\u{09CD}\u{200D}", "\u{09CE}") // ত্‍ → ৎ
         .replace("\u{09CD}\u{09DF}", "\u{09CD}\u{09AF}"); // ্য় → ্য
-    // Drop zero-width characters, except ZWJ after র (র‍্য) and ZWNJ before
-    // a hasanta, which change how the text renders.
+                                                          // Drop zero-width characters, except ZWJ after র (র‍্য) and ZWNJ before
+                                                          // a hasanta, which change how the text renders.
     let chars: Vec<char> = s.chars().collect();
     let mut out = String::with_capacity(s.len());
     for (i, &c) in chars.iter().enumerate() {
@@ -193,6 +250,9 @@ mod tests {
         assert_eq!(fix_final_ki("তোমার নাম কি"), "তোমার নাম কী");
         assert_eq!(fix_final_ki("তুমি যাবে কি?"), "তুমি যাবে কি?");
         assert_eq!(fix_final_ki("তুমি কি যাবে?"), "তুমি কি যাবে?");
-        assert_eq!(fix_final_ki("এর মানে কি? সে আসবে কি?"), "এর মানে কী? সে আসবে কি?");
+        assert_eq!(
+            fix_final_ki("এর মানে কি? সে আসবে কি?"),
+            "এর মানে কী? সে আসবে কি?"
+        );
     }
 }
