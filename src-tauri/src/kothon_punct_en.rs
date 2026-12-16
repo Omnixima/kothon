@@ -386,9 +386,11 @@ pub fn preload_in_background() {
     }
 }
 
-/// Where the model downloads from, pinned to one revision.
-// TODO(release): switch to an omnixima mirror of these two files.
-const PUNCT_EN_REPO_URL: &str = "https://huggingface.co/1-800-BAD-CODE/punctuation_fullstop_truecase_english/resolve/b26fd1c40e88678859048898218ea4edcc24c84a";
+/// Where the model downloads from: an unchanged omnixima mirror of
+/// 1-800-BAD-CODE/punctuation_fullstop_truecase_english at b26fd1c4. The
+/// SHA-256 of each file below pins its content.
+const PUNCT_EN_REPO_URL: &str =
+    "https://huggingface.co/omnixima/punctuation-fullstop-truecase-english/resolve/main";
 /// The model's files; the ONNX file last, as its presence marks the model
 /// installed.
 const PUNCT_EN_FILES: [crate::kothon_punct_download::RemoteFile; 2] = [
