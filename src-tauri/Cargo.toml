@@ -219,10 +219,10 @@ transcribe-cpp = { version = "0.4.2", default-features = false, features = [
 [patch.crates-io]
 tao = { git = "https://github.com/cjpais/tao", rev = "c3bee28c1d446d95f08c95c3b6f8d4bde052b876" }
 tao-macros = { git = "https://github.com/cjpais/tao", rev = "c3bee28c1d446d95f08c95c3b6f8d4bde052b876" }
-# Local transcribe.cpp with the Conformer "striding" (4x) pre-encode stem that the
-# Bangla Conformer CTC 120M needs. Until it lands upstream, the sibling checkout
-# at ../../transcribe.cpp must exist to build.
-transcribe-cpp-sys = { path = "../../transcribe.cpp" }
+# transcribe.cpp with the Conformer "striding" (4x) pre-encode stem that the
+# Bangla Conformer CTC 120M needs, until it lands upstream (branch
+# kothon-striding of the Omnixima fork).
+transcribe-cpp-sys = { git = "https://github.com/Omnixima/transcribe.cpp", rev = "49ac8917a7075983fc13af8a94c6e6b25ecf3a00" }
 
 [dev-dependencies]
 tempfile = "3"

@@ -8496,6 +8496,7 @@ dependencies = [
 [[package]]
 name = "transcribe-cpp-sys"
 version = "0.4.2"
+source = "git+https://github.com/Omnixima/transcribe.cpp?rev=49ac8917a7075983fc13af8a94c6e6b25ecf3a00#49ac8917a7075983fc13af8a94c6e6b25ecf3a00"
 dependencies = [
  "cmake",
  "serde_json",
