@@ -53,11 +53,11 @@ Most dictation tools treat Bengali as an afterthought. General-purpose Whisper m
 
 ## Install
 
-| Platform                   | Status                   | Download                                                            |
-| -------------------------- | ------------------------ | ------------------------------------------------------------------- |
-| macOS (Apple Silicon)      | Available (early access) | `.dmg` from [Releases](https://github.com/Omnixima/kothon/releases) |
-| Windows 10 and 11 (64-bit) | Coming soon, in testing  | Not released yet                                                    |
-| Linux (Ubuntu, Debian)     | Coming soon, in testing  | Not released yet                                                    |
+| Platform                   | Status                   | Download                                                                  |
+| -------------------------- | ------------------------ | ------------------------------------------------------------------------- |
+| macOS (Apple Silicon)      | Available (early access) | `.dmg` from [Releases](https://github.com/Omnixima/kothon/releases)       |
+| Windows 10 and 11 (64-bit) | Beta                     | `-setup.exe` from [Releases](https://github.com/Omnixima/kothon/releases) |
+| Linux (Ubuntu, Debian)     | Coming soon, in testing  | Not released yet                                                          |
 
 ### macOS
 
@@ -70,9 +70,13 @@ Download the latest signed, notarized `.dmg` from [Releases](https://github.com/
 
 You'll need macOS on Apple Silicon. Intel Macs work too, but run on the CPU only.
 
-### Windows and Linux
+### Windows (beta)
 
-Builds for Windows (installer) and Linux (`.deb`) are being tested and will appear on [Releases](https://github.com/Omnixima/kothon/releases) when they're ready. They use the same models and setup, with <kbd>Ctrl</kbd> <kbd>Space</kbd> as the default shortcut. Kothon uses the GPU through Vulkan when your driver supports it, and the CPU otherwise.
+Download `Kothon_<version>_x64-setup.exe` from [Releases](https://github.com/Omnixima/kothon/releases) and run it. The installer isn't code-signed yet, so Windows SmartScreen says "Windows protected your PC" the first time: click **More info → Run anyway**. Setup is the same as on the Mac, with <kbd>Ctrl</kbd> <kbd>Space</kbd> as the default shortcut (<kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Space</kbd> for English). Kothon uses the GPU through Vulkan when your driver supports it, and the CPU otherwise. Windows installs update themselves like the Mac app.
+
+### Linux
+
+A Linux `.deb` build is being tested and will appear on [Releases](https://github.com/Omnixima/kothon/releases) when it's ready.
 
 ## Models
 
